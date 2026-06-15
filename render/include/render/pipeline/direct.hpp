@@ -73,17 +73,20 @@ namespace render
 		vk::raii::PipelineLayout pipeline_layout;
 		vk::raii::Pipeline pipeline;
 		vk::raii::Sampler sampler;
+		vk::raii::Sampler shadow_sampler;
 
 		explicit DirectLightingPipeline(
 			vk::raii::DescriptorSetLayout descriptor_set_layout,
 			vk::raii::PipelineLayout pipeline_layout,
 			vk::raii::Pipeline pipeline,
-			vk::raii::Sampler sampler
+			vk::raii::Sampler sampler,
+			vk::raii::Sampler shadow_sampler
 		) :
 			descriptor_set_layout(std::move(descriptor_set_layout)),
 			pipeline_layout(std::move(pipeline_layout)),
 			pipeline(std::move(pipeline)),
-			sampler(std::move(sampler))
+			sampler(std::move(sampler)),
+			shadow_sampler(std::move(shadow_sampler))
 		{}
 
 	  public:
@@ -126,6 +129,7 @@ namespace render
 		vk::raii::DescriptorSet set;
 
 		vk::Sampler sampler;
+		vk::Sampler shadow_sampler;
 
 		struct Resource
 		{
@@ -139,11 +143,13 @@ namespace render
 		explicit ResourceSet(
 			std::shared_ptr<vk::raii::DescriptorPool> pool,
 			vk::raii::DescriptorSet set,
-			vk::Sampler sampler
+			vk::Sampler sampler,
+			vk::Sampler shadow_sampler
 		) :
 			pool(std::move(pool)),
 			set(std::move(set)),
-			sampler(sampler)
+			sampler(sampler),
+			shadow_sampler(shadow_sampler)
 		{}
 
 		friend class DirectLightingPipeline;

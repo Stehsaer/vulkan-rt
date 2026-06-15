@@ -8,11 +8,13 @@
 #include <glm/ext/vector_uint2_sized.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace render
 {
 	std::expected<ShadowAttachment, Error> ShadowAttachment::create(
 		const vulkan::Context& context,
+		const vk::raii::CommandBuffer& command_buffer,
 		glm::u32vec2 full_extent
 	) noexcept
 	{
@@ -26,6 +28,8 @@ namespace render
 			vk::ImageUsageFlagBits::eStorage
 		);
 		if (!shadow_result) return shadow_result.error().forward("Create shadow attachment failed");
+
+		shadow_result->clear_color_float(command_buffer);
 
 		return ShadowAttachment(half_extent, full_extent, std::move(*shadow_result));
 	}

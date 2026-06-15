@@ -21,18 +21,20 @@ namespace render
 	{
 	  public:
 
-		static constexpr auto SHADOW_FORMAT = vk::Format::eR8Unorm;
+		static constexpr auto SHADOW_FORMAT = vk::Format::eR16Unorm;
 
 		///
 		/// @brief Create a shadow attachment
 		///
 		/// @param context Vulkan context
+		/// @param command_buffer Command buffer for clearing images
 		/// @param full_extent Full-resolution extent
 		/// @return Created attachment or error
 		///
 		[[nodiscard]]
 		static std::expected<ShadowAttachment, Error> create(
 			const vulkan::Context& context,
+			const vk::raii::CommandBuffer& command_buffer,
 			glm::u32vec2 full_extent
 		) noexcept;
 
