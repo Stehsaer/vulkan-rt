@@ -14,7 +14,7 @@ Personal experimental vulkan ray-tracing project. Currently WIP.
 
 ### Bistro
 
-> - **Commit**: `fb177c4291a5ee4b75be4f2cc778e8c475881149`
+> - **Commit**: `796ff0ce2f3945592b569153bf6de2b2db35a429`
 > - Captured using RenderDoc, excluding UI
 > - **Source**: https://developer.nvidia.com/orca/amazon-lumberyard-bistro, converted to glTF using Blender
 
@@ -22,7 +22,7 @@ Personal experimental vulkan ray-tracing project. Currently WIP.
 
 ### San Miguel
 
-> - **Commit**: `fb177c4291a5ee4b75be4f2cc778e8c475881149`
+> - **Commit**: `796ff0ce2f3945592b569153bf6de2b2db35a429`
 > - Captured using RenderDoc, excluding UI
 > - **Source**: glTF model from Bevy Discord server
 
@@ -62,3 +62,9 @@ In addition to requirements for running:
         - MSVC >= 14.51
     - Known to not work:
         - Clang <= 22 (lacks `views::chunk`/`views::slide` support)
+
+### Note
+
+#### Commit Rewrite (2026-12-08)
+
+All commits in this repository are updated with `git filter-repo` and removed emoji, no longer following gitmoji convention. Related commit hashes in documentations are also updated
