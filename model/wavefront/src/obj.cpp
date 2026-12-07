@@ -1,27 +1,15 @@
-#include "model/obj.hpp"
-#include "common/container/async.hpp"
-#include "common/container/error.hpp"
+module;
 
-#include "hierarchy.hpp"
-#include "material.hpp"
-#include "mesh.hpp"
-#include "model/model.hpp"
-
-#include <algorithm>
 #include <coro/task.hpp>
 #include <coro/thread_pool.hpp>
 #include <coro/when_all.hpp>
-#include <cstddef>
-#include <expected>
-#include <filesystem>
-#include <functional>
-#include <memory>
-#include <ranges>
-#include <string>
 #include <tiny_obj_loader.h>
-#include <utility>
-#include <variant>
-#include <vector>
+
+module model.wavefront;
+
+import :hierarchy;
+import :material;
+import :mesh;
 
 namespace model::obj
 {
@@ -55,7 +43,7 @@ namespace model::obj
 				| std::views::transform([](const tinyobj::shape_t& shape) { return std::cref(shape.mesh); })
 				| std::views::transform(
 					[&attributes, &thread_pool, &mesh_progress](const tinyobj::mesh_t& mesh) {
-						return impl::convert_mesh_async(thread_pool, mesh_progress, attributes, mesh);
+						return convert_mesh_async(thread_pool, mesh_progress, attributes, mesh);
 					}
 				)
 				| std::ranges::to<std::vector>();
@@ -70,14 +58,14 @@ namespace model::obj
 
 			progress.set<ProgressState::ProcessingTextures>({});
 
-			auto material_list_result = impl::convert_materials(texture_loader, materials);
+			auto material_list_result = convert_materials(texture_loader, materials);
 			if (!material_list_result)
 				co_return material_list_result.error().forward("Create material set failed");
 			auto material_list = std::move(*material_list_result);
 
 			/*===== Create hierarchy =====*/
 
-			auto hierarchy = impl::create_hierarchy(meshes.size());
+			auto hierarchy = create_hierarchy(meshes.size());
 
 			/*===== Assemble model =====*/
 

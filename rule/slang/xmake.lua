@@ -14,5 +14,5 @@ rule("compile.slang")
 	set_extensions(".slang")
 	
 	on_load("impl.load_rule")
-	on_prepare_file("impl.prepare_file")
+	before_prepare_file("impl.prepare_file")
 	on_build_file("impl.build_file")

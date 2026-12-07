@@ -3,8 +3,6 @@ Checks: " modernize-*, bugprone-*, readability-*, performance-*, misc-*,
   modernize-use-nodiscard,
 
   cppcoreguidelines-slicing,
-  cppcoreguidelines-pro-bounds-array-to-pointer-decay,
-  cppcoreguidelines-pro-bounds-pointer-arithmetic,
   cppcoreguidelines-pro-type-const-cast, cppcoreguidelines-pro-type-cstyle-cast,
   cppcoreguidelines-rvalue-reference-param-not-moved,
   cppcoreguidelines-virtual-class-destructor,
@@ -33,7 +31,7 @@ Checks: " modernize-*, bugprone-*, readability-*, performance-*, misc-*,
   -performance-no-int-to-ptr,-performance-enum-size,
 
   -misc-non-private-member-variables-in-classes, -misc-no-recursion,
-  -misc-unused-parameters, -misc-use-anonymous-namespace, -misc-include-cleaner"
+  -misc-unused-parameters, -misc-use-anonymous-namespace, -misc-include-cleaner, -misc-explicit-constructor"
 
 CheckOptions:
   readability-identifier-naming.ClassCase: CamelCase

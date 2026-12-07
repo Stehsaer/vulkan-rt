@@ -1,13 +1,14 @@
-set_xmakever("3.0.6")
+set_xmakever("3.1.2")
 set_project("Vulkan RT")
 
 -- Compile modes
-add_rules("mode.debug", "mode.release", "mode.releasedbg", "mode.profile")
+add_rules("mode.debug", "mode.release", "mode.releasedbg")
 
 -- Compile policies
 set_policy("build.warning", true)
 set_policy("build.intermediate_directory", false)
 set_policy("run.autobuild", true)
+set_policy("package.sync_requires_to_deps", true)
 
 -- Compile settings
 set_encodings("utf-8")
@@ -39,6 +40,39 @@ end
 
 -- Third-party packages
 
+-- > Vulkan
+
+local vulkan_version = "v1.4.351"
+
+local vulkan_hpp_macro = {
+	"VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1",
+	"VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0",
+	"VULKAN_HPP_NO_EXCEPTIONS", 
+	"VULKAN_HPP_NO_STRUCT_CONSTRUCTORS", 
+	"VULKAN_HPP_ASSERT_ON_RESULT=bool",
+	"VULKAN_HPP_USE_STD_EXPECTED"
+}
+
+local vulkan_hpp_cxflags = {}
+for _, v in ipairs(vulkan_hpp_macro) do
+	table.insert(vulkan_hpp_cxflags, "-D" .. v)
+end
+if is_mode("debug", "asan") then
+	table.insert(vulkan_hpp_cxflags, "-UNDEBUG")
+else
+	table.insert(vulkan_hpp_cxflags, "-DNDEBUG")
+end
+
+add_requires(string.format("vulkan-headers[system=n] %s", vulkan_version))
+add_requires(string.format("vulkan-hpp %s", vulkan_version), {
+	configs = {
+		modules = true,
+		cxflags = vulkan_hpp_cxflags,
+	},
+})
+
+add_requires("vulkan-memory-allocator 3.3.0")
+
 -- > Utilities
 add_requires(
 	"doctest 2.4.12",
@@ -57,38 +91,27 @@ add_requires(
 )
 -- > Graphics
 add_requires(
-	"libsdl3",
-	"glm 1.0.2",
+	"libsdl3 3.4.2",
+	"glm[modules=y] 1.0.2",
 	"imgui[sdl3,freetype,vulkan_no_proto] v1.92.6-docking"
-)
--- > Vulkan
-add_requires(
-	"vulkan-headers",
-	"vulkan-hpp",
-	"vulkan-memory-allocator 3.3.0"
 )
 
 -- > Extra configurations
-add_requireconfs("**vulkan-headers", {version = "v1.4.351", override = true, system = false})
-add_requireconfs("**vulkan-hpp", {version = "v1.4.351", override = true, system = false})
-add_requireconfs("**libsdl3", {version = "3.4.2", override = true, system = false})
+add_requireconfs("**libdwarf", {version = "2.3.2", override = true, system = false})
 
 -- Global defines
 add_defines(
 	"GLM_FORCE_DEPTH_ZERO_TO_ONE", 
-	"GLM_ENABLE_EXPERIMENTAL"
+	"GLM_ENABLE_EXPERIMENTAL",
+	"GLM_GTC_INLINE_NAMESPACE",
+	"GLM_EXT_INLINE_NAMESPACE",
+	"GLM_GTX_INLINE_NAMESPACE"
 )
 
--- Vulkan specific
 add_defines(
 	"VK_NO_PROTOTYPES",
-	"VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1",
 	"VMA_DYNAMIC_VULKAN_FUNCTIONS",
-	"VULKAN_HPP_ENABLE_DYNAMIC_LOADER_TOOL=0",
-	"VULKAN_HPP_NO_EXCEPTIONS", 
-	"VULKAN_HPP_NO_STRUCT_CONSTRUCTORS", 
-	"VULKAN_HPP_ASSERT_ON_RESULT=(void)",
-	"VULKAN_HPP_USE_STD_EXPECTED"
+	table.unpack(vulkan_hpp_macro)
 )
 
 -- Rules
@@ -98,10 +121,9 @@ includes("rule")
 includes(
 	"common",
 	"image",
+	"graphics",
 	"model",
-	"project",
+	"shader", 
 	"render",
-	"scene",
-	"shader",
-	"vulkan"
+	"project"
 )

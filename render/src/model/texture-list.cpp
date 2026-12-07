@@ -1,26 +1,10 @@
-#include "render/model/texture-list.hpp"
-#include "common/container/async.hpp"
-#include "common/container/error.hpp"
-#include "common/number-literals.hpp"
-#include "image/common.hpp"
-#include "image/image.hpp"
-#include "model/material.hpp"
-#include "model/texture.hpp"
-#include "render/model/texture.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/util/static-resource-creator.hpp"
+module;
 
 #include <coro/task.hpp>
 #include <coro/thread_pool.hpp>
 #include <coro/when_all.hpp>
-#include <cstdint>
-#include <expected>
-#include <glm/ext/vector_uint4_sized.hpp>
-#include <optional>
-#include <ranges>
-#include <tuple>
-#include <utility>
-#include <vector>
+
+module render.model;
 
 namespace render
 {
@@ -42,8 +26,8 @@ namespace render
 
 	// (color fallback, normal fallback, error hint texture)
 	static std::expected<std::tuple<Texture, Texture, Texture>, Error> load_fallback_textures(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		TextureList::LoadOption load_option
 	) noexcept
 	{
@@ -90,8 +74,8 @@ namespace render
 	coro::task<std::expected<TextureList::TextureTuple, Error>> TextureList::create_texture_tuple(
 		coro::thread_pool& thread_pool,
 		const util::Progress& progress,
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const model::Texture& texture,
 		model::TextureUsage texture_usage,
 		LoadOption load_option
@@ -161,12 +145,12 @@ namespace render
 	coro::task<std::expected<TextureList, Error>> TextureList::create(
 		coro::thread_pool& thread_pool,
 		util::Progress progress,
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const model::MaterialList& material_list,
 		LoadOption load_option
 	) noexcept
 	{
-		auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+		auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 		if (!resource_creator_result)
 			co_return resource_creator_result.error().forward("Create resource creator failed");
 		auto resource_creator = std::move(*resource_creator_result);

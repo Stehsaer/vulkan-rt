@@ -1,14 +1,4 @@
-#include "model/model.hpp"
-#include "common/container/error.hpp"
-#include "model/hierarchy.hpp"
-#include "model/material.hpp"
-#include "model/mesh.hpp"
-
-#include <expected>
-#include <format>
-#include <ranges>
-#include <utility>
-#include <vector>
+module model;
 
 namespace model
 {

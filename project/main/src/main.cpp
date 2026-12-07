@@ -1,22 +1,18 @@
-#include <cstdlib>
-#include <iostream>
 #include <libassert/assert.hpp>
 #include <nlohmann/json.hpp>  // IWYU pragma: keep
 #include <nlohmann/json_fwd.hpp>
-#include <print>
-#include <ranges>
-#include <span>
-#include <string>
-#include <utility>
 
-#include "argument.hpp"
-#include "common/container/debug-trace.hpp"
-#include "common/container/debug-value.hpp"
-#include "common/container/error.hpp"
-#include "common/file.hpp"
-#include "common/util/span.hpp"
-#include "page/init.hpp"
-#include "scene/page.hpp"
+import common;
+import common.file;
+import common.page;
+import container.debug_trace;
+import container.debug_value;
+import main.argument;
+import main.argument;
+import main.graphics_context;
+import main.page.load;
+import std;
+import util.span;
 
 static Argument get_arguments(int argc, const char* argv[]) noexcept
 {
@@ -37,7 +33,7 @@ static nlohmann::json summarize_error(const Error& e) noexcept
 
 	const debug::Trace trace = {
 		"errors"_key =
-			e.chain() | std::views::transform([](const auto& err) { return debug::value::Error(err); })
+			e.chain() | std::views::transform([](const auto& err) { return debug::value::Error(err); }),
 	};
 
 	return trace.format<nlohmann::json>();
@@ -47,44 +43,34 @@ int main(int argc, const char* argv[]) noexcept
 {
 	const auto argument = get_arguments(argc, argv);
 
-	auto page = page::InitPage::from(argument).as_ptr();
-
-	while (true)
+	try
 	{
-		auto result = page->run_frame();
+		auto context = std::make_shared<GraphicsContext>(
+			GraphicsContext::create() | Error::unwrap("Create graphics context failed")
+		);
 
-		if (!result)
+		std::unique_ptr<Page> page =
+			(page::LoadPage::from(context, argument) | Error::unwrap("Create load page failed")).as_ptr();
+
+		while (page != nullptr) page = page->run() | Error::unwrap("Page run error");
+	}
+	catch (const Error& err)
+	{
+		for (const auto& e : err.chain())
 		{
-			std::println("Error: {}", result.error().root());
-
-			auto error_dump = summarize_error(result.error()).dump();
-
-			if (!file::write("error.json", util::as_bytes(error_dump)))
-			{
-				std::println("Dump error to file failed, writing to stdout.");
-				std::println("{}", error_dump);
-			}
-			else
-			{
-				std::println("Error dumped to error.json");
-			}
-
-			return EXIT_FAILURE;
+			std::println(std::cerr, "{}", e);
 		}
 
-		auto next = std::move(*result);
+		auto error_dump = summarize_error(err).dump();
 
-		switch (next.tag())
+		if (!file::write("error.json", util::as_bytes(error_dump)))
 		{
-		case scene::Page::Result::Continue:
-			continue;
-		case scene::Page::Result::SwitchPage:
-			page = std::move(next.get<scene::Page::Result::SwitchPage>());
-			continue;
-		case scene::Page::Result::Quit:
-			return 0;
-		default:
-			UNREACHABLE("Invalid result");
+			std::println("Dump error to file failed, writing to stdout.");
+			std::println("{}", error_dump);
+		}
+		else
+		{
+			std::println("Error dumped to error.json");
 		}
 	}
 }

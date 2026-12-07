@@ -1,18 +1,9 @@
-#include "common/container/error.hpp"
-#include "model/material-collector.hpp"
-#include "model/material.hpp"
-#include "model/texture.hpp"
-#include "model/vk-object.hpp"
-#include "render/model/material.hpp"
-#include "render/model/texture-list.hpp"
-#include "render/model/texture.hpp"
+module render.model;
 
-#include <cstdint>
-#include <expected>
-#include <utility>
-#include <vulkan/vulkan_raii.hpp>
+import :impl.material_collector;
+import :impl.vk_object;
 
-namespace render::impl
+namespace render
 {
 	MaterialCollector::Result MaterialCollector::collect() && noexcept
 	{
@@ -74,7 +65,7 @@ namespace render::impl
 		// Get or create sampler
 		if (!sampler_indices.contains(sample_mode))
 		{
-			auto sampler_result = impl::to_sampler(device, sample_mode);
+			auto sampler_result = to_sampler(device, sample_mode);
 			if (!sampler_result) return sampler_result.error().forward("Create sampler failed");
 			auto sampler = std::move(*sampler_result);
 
@@ -90,7 +81,7 @@ namespace render::impl
 		// Get or create texture
 		if (!texture_indices.contains({texture_ref, usage}))
 		{
-			auto image_view_result = impl::to_image_view(device, texture_ref, usage);
+			auto image_view_result = to_image_view(device, texture_ref, usage);
 			if (!image_view_result) return image_view_result.error().forward("Create image view failed");
 			auto image_view = std::move(*image_view_result);
 

@@ -1,33 +1,16 @@
-#include "render/model/texture.hpp"
-#include "common/container/error.hpp"
-#include "common/number-literals.hpp"
-#include "common/util/overload.hpp"
-#include "image/bc-image.hpp"
-#include "image/common.hpp"
-#include "image/image.hpp"
-#include "model/texture.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/util/static-resource-creator.hpp"
+module;
 
-#include <algorithm>
-#include <cstdint>
-#include <expected>
-#include <glm/common.hpp>
-#include <glm/ext/vector_uint2_sized.hpp>
-#include <glm/ext/vector_uint4_sized.hpp>
 #include <libassert/assert.hpp>
-#include <map>
-#include <ranges>
-#include <utility>
-#include <variant>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_structs.hpp>
+
+module render.model;
+
+import util.overload;
 
 namespace render
 {
 	std::expected<Texture, Error> Texture::load_rgba8_unorm(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const image::Image<image::Format::Unorm8, image::Layout::RGBA>& image,
 		vk::ImageUsageFlags usage
 	) noexcept
@@ -59,8 +42,8 @@ namespace render
 	}
 
 	std::expected<Texture, Error> Texture::load_bcn(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const image::Image<image::Format::Unorm8, image::Layout::RGBA>& image,
 		image::BCnFormat format,
 		vk::ImageUsageFlags usage
@@ -116,8 +99,8 @@ namespace render
 	}
 
 	std::expected<Texture, Error> Texture::load_rg8_unorm(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const image::Image<image::Format::Unorm8, image::Layout::RGBA>& image,
 		vk::ImageUsageFlags usage
 	) noexcept
@@ -146,8 +129,8 @@ namespace render
 	}
 
 	std::expected<Texture, Error> Texture::load_rg16_unorm(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const image::Image<image::Format::Unorm16, image::Layout::RGBA>& image,
 		vk::ImageUsageFlags usage
 	) noexcept
@@ -176,8 +159,8 @@ namespace render
 	}
 
 	std::expected<Texture, Error> Texture::load_color_texture(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const model::Texture& texture,
 		ColorLoadStrategy load_strategy,
 		vk::ImageUsageFlags usage
@@ -224,8 +207,8 @@ namespace render
 	}
 
 	std::expected<Texture, Error> Texture::load_normal_texture(
-		const vulkan::Context& context,
-		vulkan::StaticResourceCreator& resource_creator,
+		const graphics::Context& context,
+		graphics::StaticResourceCreator& resource_creator,
 		const model::Texture& texture,
 		NormalLoadStrategy load_strategy,
 		vk::ImageUsageFlags usage

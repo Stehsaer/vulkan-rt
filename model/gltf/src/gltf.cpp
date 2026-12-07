@@ -1,24 +1,17 @@
-#include "model/gltf.hpp"
-#include "asset.hpp"
-#include "common/container/async.hpp"
-#include "common/container/error.hpp"
-#include "hierarchy.hpp"
-#include "material.hpp"
-#include "mesh.hpp"
-#include "model/model.hpp"
-#include "texture.hpp"
+module;
 
 #include <coro/task.hpp>
 #include <coro/thread_pool.hpp>
-#include <cstddef>
-#include <expected>
 #include <fastgltf/core.hpp>
 #include <fastgltf/types.hpp>
-#include <filesystem>
-#include <format>
-#include <memory>
-#include <utility>
-#include <vector>
+
+module model.gltf;
+
+import :asset;
+import :hierarchy;
+import :material;
+import :mesh;
+import :texture;
 
 namespace model::gltf
 {
@@ -33,7 +26,7 @@ namespace model::gltf
 		{
 			/* Augment the asset */
 
-			auto augmented_asset_result = impl::Asset::create(std::move(asset), path.parent_path());
+			auto augmented_asset_result = Asset::create(std::move(asset), path.parent_path());
 			if (!augmented_asset_result)
 				co_return augmented_asset_result.error().forward("Create asset failed");
 			auto augmented_asset = std::move(*augmented_asset_result);
@@ -42,13 +35,13 @@ namespace model::gltf
 
 			progress->set<ProgressState::Material>();
 
-			auto texture_result = impl::parse_textures(augmented_asset);
+			auto texture_result = parse_textures(augmented_asset);
 			if (!texture_result) co_return texture_result.error().forward("Parse textures failed");
 			auto textures = std::move(*texture_result);
 
 			/* Parse material */
 
-			auto material_list_result = impl::parse_materials(augmented_asset, std::move(textures));
+			auto material_list_result = parse_materials(augmented_asset, std::move(textures));
 			if (!material_list_result)
 				co_return material_list_result.error().forward("Parse materials failed");
 			auto material_list = std::move(*material_list_result);
@@ -58,7 +51,7 @@ namespace model::gltf
 			::util::Progress mesh_progress;
 			progress->set<ProgressState::Mesh>(mesh_progress.get_ref());
 
-			auto meshes_result = co_await impl::parse_meshes(thread_pool, mesh_progress, augmented_asset);
+			auto meshes_result = co_await parse_meshes(thread_pool, mesh_progress, augmented_asset);
 			if (!meshes_result) co_return meshes_result.error().forward("Parse meshes failed");
 			auto meshes = std::move(*meshes_result);
 
@@ -66,7 +59,7 @@ namespace model::gltf
 
 			progress->set<ProgressState::Hierarchy>();
 
-			auto hierarchy_result = impl::create_hierarchy(augmented_asset);
+			auto hierarchy_result = create_hierarchy(augmented_asset);
 			if (!hierarchy_result) co_return hierarchy_result.error().forward("Create hierarchy failed");
 			auto hierarchy = std::move(*hierarchy_result);
 

@@ -1,12 +1,10 @@
-#include "image/image.hpp"
+module;
 
-#include <bit>
-#include <cstddef>
-#include <cstdint>
 #include <libassert/assert.hpp>
-#include <span>
 #include <stb_image.h>
 #include <webp/decode.h>
+
+module image;
 
 namespace image
 {

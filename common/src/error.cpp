@@ -1,18 +1,10 @@
+module;
 
-#include "common/container/error.hpp"
-#include "common/container/debug-trace.hpp"
-#include "common/formatter.hpp"
-
-#include <exception>
-#include <format>
 #include <libassert/assert.hpp>
-#include <memory>
-#include <optional>
-#include <source_location>
-#include <string>
-#include <system_error>
-#include <utility>
-#include <vulkan/vulkan.hpp>
+
+module common;
+
+import vulkan;
 
 Error::Error(
 	std::string message,

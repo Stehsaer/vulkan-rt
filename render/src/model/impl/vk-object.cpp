@@ -1,15 +1,9 @@
-#include "model/vk-object.hpp"
-#include "common/container/error.hpp"
-#include "model/enum-conv.hpp"
-#include "model/texture.hpp"
-#include "render/model/texture.hpp"
+module render.model;
 
-#include <expected>
-#include <utility>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_raii.hpp>
+import :impl.enum_conv;
+import :impl.vk_object;
 
-namespace render::impl
+namespace render
 {
 	std::expected<vk::raii::Sampler, Error> to_sampler(
 		const vk::raii::Device& device,
@@ -52,14 +46,14 @@ namespace render::impl
 			.baseMipLevel = 0,
 			.levelCount = vk::RemainingMipLevels,
 			.baseArrayLayer = 0,
-			.layerCount = 1
+			.layerCount = 1,
 		};
 
 		const auto image_view_create_info = vk::ImageViewCreateInfo{
 			.image = texture_ref.image,
 			.viewType = vk::ImageViewType::e2D,
 			.format = format,
-			.subresourceRange = subresource_range
+			.subresourceRange = subresource_range,
 		};
 
 		auto image_view_result = device.createImageView(image_view_create_info);

@@ -1,22 +1,15 @@
-#include "render/model/model.hpp"
-#include "common/container/error.hpp"
-#include "model/model.hpp"
-#include "render/model/blas.hpp"
-#include "render/model/material.hpp"
-#include "render/model/mesh.hpp"
-#include "vulkan/common/context.hpp"
+module;
 
 #include <coro/task.hpp>
 #include <coro/thread_pool.hpp>
-#include <expected>
-#include <memory>
-#include <utility>
+
+module render.model;
 
 namespace render
 {
 	coro::task<std::expected<MeshList, Error>> Model::create_mesh(
 		coro::thread_pool& thread_pool,
-		const vulkan::Context& context,
+		graphics::Context context,
 		const model::Model& model
 	) noexcept
 	{
@@ -27,7 +20,7 @@ namespace render
 
 	coro::task<std::expected<BlasList, Error>> Model::create_blas(
 		coro::thread_pool& thread_pool,
-		const vulkan::Context& context,
+		graphics::Context context,
 		const MaterialList& material_list,
 		const MeshList& mesh_list
 	) noexcept
@@ -39,7 +32,7 @@ namespace render
 
 	std::pair<coro::task<std::expected<Model, Error>>, std::shared_ptr<const Model::Progress>> Model::create(
 		coro::thread_pool& thread_pool,
-		const vulkan::Context& context,
+		graphics::Context context,
 		const MaterialLayout& material_layout,
 		const model::Model& model,
 		Option option
@@ -53,7 +46,7 @@ namespace render
 	coro::task<std::expected<Model, Error>> Model::create_impl(
 		coro::thread_pool& thread_pool,
 		std::shared_ptr<Progress> progress,
-		const vulkan::Context& context,
+		graphics::Context context,
 		const MaterialLayout& material_layout,
 		const model::Model& model,
 		Option option

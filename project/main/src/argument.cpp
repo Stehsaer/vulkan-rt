@@ -1,10 +1,8 @@
-#include "argument.hpp"
-#include "common/container/error.hpp"
+module;
 
 #include <argparse/argparse.hpp>
-#include <exception>
-#include <expected>
-#include <span>
+
+module main.argument;
 
 std::expected<Argument, Error> Argument::parse(std::span<const char*> arguments) noexcept
 {

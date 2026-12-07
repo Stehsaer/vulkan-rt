@@ -1,14 +1,9 @@
-#include "common/container/debug-trace.hpp"
+module;
 
-#include <initializer_list>
 #include <libassert/assert.hpp>
-#include <memory>
 #include <nlohmann/json.hpp>
-#include <nlohmann/json_fwd.hpp>
-#include <string>
-#include <utility>
-#include <variant>
-#include <vector>
+
+module container.debug_trace;
 
 namespace debug
 {
@@ -54,7 +49,11 @@ namespace debug
 	nlohmann::json variant_to_json(const std::unique_ptr<Value>& value) noexcept
 	{
 		nlohmann::json json;
-		json[value->type()] = value->stringify();
+
+		// NOTE:
+		// GCC std module issue. `std::string_view` doesn't work here because nlohmann comes with its
+		// own included std while we also import our own std
+		json[std::string(value->type())] = value->stringify();
 		return json;
 	}
 

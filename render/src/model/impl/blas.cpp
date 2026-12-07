@@ -1,34 +1,23 @@
-#include "model/blas.hpp"
-#include "common/container/error.hpp"
-#include "common/util/align.hpp"
-#include "model/material.hpp"
-#include "model/mesh.hpp"
-#include "render/model/material.hpp"
-#include "render/model/mesh.hpp"
-#include "vulkan/common/alloc/allocator.hpp"
-#include "vulkan/common/alloc/buffer.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/util/command-runner.hpp"
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <expected>
-#include <libassert/assert.hpp>
-#include <ranges>
-#include <span>
-#include <utility>
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_raii.hpp>
+module;
 
-namespace render::impl
+#include <libassert/assert.hpp>
+
+module render.model;
+
+import :impl.blas;
+
+import common;
+import graphics.command_runner;
+import util.align;
+
+namespace render
 {
 	// Future TODO: Compact
 	static constexpr vk::BuildAccelerationStructureFlagsKHR BLAS_BUILD_FLAGS =
 		vk::BuildAccelerationStructureFlagBitsKHR::ePreferFastTrace;
 
 	std::expected<MeshBlasPrototype, Error> MeshBlasPrototype::create(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const MaterialList& material_list,
 		std::span<const PrimitiveAttribute> primitive_attrs,
 		vk::DeviceAddress vertex_buffer_addr,
@@ -112,7 +101,7 @@ namespace render::impl
 				| vk::BufferUsageFlagBits::eShaderDeviceAddress
 		};
 		auto blas_buffer_result =
-			context.allocator.create_buffer(blas_buffer_create_info, vulkan::MemoryUsage::GpuOnly);
+			context.allocator.create_buffer(blas_buffer_create_info, graphics::MemoryUsage::GpuOnly);
 		if (!blas_buffer_result) return blas_buffer_result.error().forward("Create BLAS buffer failed");
 		auto blas_buffer = std::move(*blas_buffer_result);
 
@@ -135,7 +124,7 @@ namespace render::impl
 	}
 
 	std::expected<std::vector<MeshBlasPrototype>, Error> create_blas(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const MeshList& mesh_list,
 		const MaterialList& material_list
 	) noexcept
@@ -151,7 +140,7 @@ namespace render::impl
 				[vertex_buffer_addr, index_buffer_addr, &context, &material_list, &mesh_list](
 					const PrimitiveIndexRange& range
 				) {
-					return impl::MeshBlasPrototype::create(
+					return MeshBlasPrototype::create(
 						context,
 						material_list,
 						mesh_list->primitive_attr_array,
@@ -173,7 +162,7 @@ namespace render::impl
 	static constexpr auto MIN_SCRATCH_BUFFER_SIZE = 64 * 1048576zu;
 
 	std::expected<BuildBlasResult, Error> build_blas(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		std::vector<MeshBlasPrototype> prototypes
 	) noexcept
 	{
@@ -191,8 +180,8 @@ namespace render::impl
 
 		// Find maximum needed scratch buffer size
 		const auto max_scratch_size =
-			std::ranges::max(prototypes | std::views::transform(&impl::MeshBlasPrototype::scratch_size));
-		const auto max_aligned_scratch_size = util::align_address(max_scratch_size, scratch_alignment);
+			std::ranges::max(prototypes | std::views::transform(&MeshBlasPrototype::scratch_size));
+		const auto max_aligned_scratch_size = ::util::align_address(max_scratch_size, scratch_alignment);
 		const auto scratch_size = std::max(MIN_SCRATCH_BUFFER_SIZE, max_aligned_scratch_size);
 
 		// Create scratch buffer
@@ -202,17 +191,17 @@ namespace render::impl
 				.usage =
 					vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
 			},
-			vulkan::MemoryUsage::GpuOnly
+			graphics::MemoryUsage::GpuOnly
 		);
 		if (!scratch_buffer_result)
 			return scratch_buffer_result.error().forward("Create scratch buffer failed");
 		auto scratch_buffer = std::move(*scratch_buffer_result);
-		const auto scratch_addr = util::align_address(
+		const auto scratch_addr = ::util::align_address(
 			context.device.getBufferAddress({.buffer = scratch_buffer}),
 			scratch_alignment
 		);
 
-		auto command_runner_result = vulkan::CommandRunner::create(context);
+		auto command_runner_result = graphics::CommandRunner::create(context);
 		if (!command_runner_result)
 			return command_runner_result.error().forward("Create command runner failed");
 		auto command_runner = std::move(*command_runner_result);
@@ -237,7 +226,7 @@ namespace render::impl
 			{
 				const auto& prototype = prototypes[prototype_index.back()];
 				const auto aligned_scratch_size =
-					util::align_address(prototype.scratch_size, scratch_alignment);
+					::util::align_address(prototype.scratch_size, scratch_alignment);
 
 				// Break the loop when exceeds scratch size
 				if (current_base + aligned_scratch_size > scratch_size + scratch_addr) break;

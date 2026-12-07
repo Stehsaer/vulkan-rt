@@ -1,23 +1,11 @@
-#include "model/hierarchy.hpp"
-#include "common/container/error.hpp"
-#include "common/util/unpack.hpp"
+module;
 
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <expected>
-#include <format>
-#include <functional>
-#include <glm/ext/matrix_float4x4.hpp>
-#include <glm/ext/matrix_transform.hpp>
 #include <libassert/assert.hpp>
-#include <memory_resource>
-#include <optional>
-#include <queue>
-#include <ranges>
-#include <span>
-#include <utility>
-#include <vector>
+
+module model;
+
+import common;
+import util.unpack;
 
 namespace model
 {
@@ -120,13 +108,13 @@ namespace model
 			| std::views::enumerate
 			| std::views::filter([](size_t, const FullNode& node) {
 				   return node.data.mesh_index.has_value();
-			   } | util::tuple_args)
+			   } | ::util::tuple_args)
 			| std::views::transform([](size_t idx, const FullNode& node) {
 				   return Drawcall{
 					   .node_index = static_cast<uint32_t>(idx),
 					   .mesh_index = node.data.mesh_index.value()
 				   };
-			   } | util::tuple_args)
+			   } | ::util::tuple_args)
 			| std::ranges::to<std::vector>();
 	}
 

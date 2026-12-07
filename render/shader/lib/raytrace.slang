@@ -17,7 +17,7 @@ namespace raytrace
 		public uint32_t material_index;
 	};
 
-	// Note: See `render/resource/raytrace.hpp` for C++ counterpart
+	// Note: See `render.pass.resource.raytrace` for C++ counterpart
 	public struct MeshResource
 	{
 		StructuredBuffer<model::PrimitiveAttribute> primitive_attributes;

@@ -1,21 +1,4 @@
-#include "render/model/mesh.hpp"
-#include "common/container/error.hpp"
-#include "model/mesh.hpp"
-#include "vulkan/common/alloc/buffer.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/util/static-resource-creator.hpp"
-
-#include <algorithm>
-#include <cstdint>
-#include <expected>
-#include <functional>
-#include <iterator>
-#include <ranges>
-#include <span>
-#include <utility>
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_raii.hpp>
+module render.model;
 
 namespace render
 {
@@ -100,17 +83,17 @@ namespace render
 
 		struct BufferResult
 		{
-			vulkan::ArrayBuffer<model::FullVertex> vertex_buffer;
-			vulkan::ArrayBuffer<uint32_t> index_buffer;
-			vulkan::ArrayBuffer<PrimitiveAttribute> primitive_attr_buffer;
+			graphics::ArrayBuffer<model::FullVertex> vertex_buffer;
+			graphics::ArrayBuffer<uint32_t> index_buffer;
+			graphics::ArrayBuffer<PrimitiveAttribute> primitive_attr_buffer;
 		};
 
 		std::expected<BufferResult, Error> create_buffers(
-			const vulkan::Context& context,
+			const graphics::Context& context,
 			const MeshCollectResult& collect_result
 		) noexcept
 		{
-			auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+			auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 			if (!resource_creator_result)
 				return resource_creator_result.error().forward("Create resource creator failed");
 			auto resource_creator = std::move(*resource_creator_result);
@@ -161,7 +144,7 @@ namespace render
 	}
 
 	std::expected<MeshList, Error> MeshList::create(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		std::span<const model::Mesh> mesh
 	) noexcept
 	{

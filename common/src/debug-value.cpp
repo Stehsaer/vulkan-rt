@@ -1,10 +1,9 @@
-#include "common/container/debug-value.hpp"
-#include "common/container/debug-trace.hpp"
+module;
 
 #include <cppcodec/base64_rfc4648.hpp>
-#include <format>
 #include <libassert/assert.hpp>
-#include <string>
+
+module container.debug_value;
 
 namespace debug::value
 {
@@ -21,7 +20,7 @@ namespace debug::value
 		return {
 			"message"_key = String(err->message),
 			"detail"_key = err->detail.transform([](auto str) { return String(std::move(str)); }),
-			"trace"_key = err->trace
+			"trace"_key = err->trace,
 		};
 	}
 

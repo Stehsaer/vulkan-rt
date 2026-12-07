@@ -6,9 +6,8 @@ target("main")
 	add_deps(
 		"common",
 		"image",
-		"scene",
-		"vulkan.common",
-		"vulkan.platform.windowed",
+		"graphics.common",
+		"graphics.platform.windowed",
 		"model.wavefront",
 		"model.gltf",
 		"render"
@@ -16,7 +15,6 @@ target("main")
 	
 	add_files("src/**.cpp")
 	add_files("asset/**", {rule = "utils.bin2obj"})
-	add_includedirs("include")
-	add_headerfiles("include/**.hpp")
+	add_files("module/**.cppm")
 
 	add_packages("tinyobjloader", "argparse", "nlohmann_json")

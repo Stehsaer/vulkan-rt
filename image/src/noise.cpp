@@ -1,17 +1,4 @@
-#include "image/noise.hpp"
-#include "common/container/error.hpp"
-#include "image/common.hpp"
-#include "image/image.hpp"
-
-#include <cstddef>
-#include <cstdint>
-#include <expected>
-#include <glm/ext/vector_uint2_sized.hpp>
-#include <mdspan>
-#include <memory>
-#include <mutex>
-#include <span>
-#include <utility>
+module image;
 
 extern "C"
 {

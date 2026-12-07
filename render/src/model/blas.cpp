@@ -1,20 +1,11 @@
-#include "render/model/blas.hpp"
-#include "common/container/error.hpp"
-#include "model/blas.hpp"
-#include "render/model/material.hpp"
-#include "render/model/mesh.hpp"
-#include "vulkan/common/context.hpp"
+module render.model;
 
-#include <expected>
-#include <functional>
-#include <utility>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_raii.hpp>
+import :impl.blas;
 
 namespace render
 {
 	std::expected<BlasList, Error> BlasList::create(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const MeshList& mesh_list,
 		const MaterialList& material_list
 	) noexcept
@@ -22,8 +13,8 @@ namespace render
 		if (!context.feature.raytracing)
 			return Error("Missing raytracing feature", "BLAS requires raytracing feature to be enabled");
 
-		return impl::create_blas(context, mesh_list, material_list)
-			.and_then(std::bind(impl::build_blas, std::cref(context), std::placeholders::_1))
-			.transform([](impl::BuildBlasResult result) { return BlasList(std::move(result.blas_list)); });
+		return create_blas(context, mesh_list, material_list)
+			.and_then(std::bind(build_blas, std::cref(context), std::placeholders::_1))
+			.transform([](BuildBlasResult result) { return BlasList(std::move(result.blas_list)); });
 	}
 }

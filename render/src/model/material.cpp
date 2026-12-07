@@ -1,38 +1,18 @@
-#include "render/model/material.hpp"
-#include "common/container/async.hpp"
-#include "common/container/error.hpp"
-#include "common/util/unpack.hpp"
-#include "model/material-collector.hpp"
-#include "model/material.hpp"
-#include "render/model/texture-list.hpp"
-#include "vulkan/common/alloc/buffer.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/util/static-resource-creator.hpp"
-#include "vulkan/common/view/buffer-ref.hpp"
+module;
 
-#include <array>
 #include <coro/task.hpp>
 #include <coro/thread_pool.hpp>
-#include <cstddef>
-#include <cstdint>
-#include <expected>
-#include <format>
 #include <libassert/assert.hpp>
-#include <memory>
-#include <ranges>
-#include <span>
-#include <tuple>
-#include <utility>
-#include <variant>
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_hpp_macros.hpp>
-#include <vulkan/vulkan_raii.hpp>
-#include <vulkan/vulkan_structs.hpp>
+
+module render.model;
+
+import :impl.material_collector;
+import util.unpack;
+import vulkan;
 
 namespace render
 {
-	std::expected<MaterialLayout, Error> MaterialLayout::create(const vulkan::Context& context) noexcept
+	std::expected<MaterialLayout, Error> MaterialLayout::create(const graphics::Context& context) noexcept
 	{
 		if (!context.feature.descriptor_indexing.sampled_image)
 		{
@@ -46,14 +26,14 @@ namespace render
 			.binding = 0,
 			.descriptorType = vk::DescriptorType::eStorageBuffer,
 			.descriptorCount = 1,
-			.stageFlags = VULKAN_HPP_NAMESPACE::ShaderStageFlagBits::eAll
+			.stageFlags = vk::ShaderStageFlagBits::eAll,
 		};
 
 		constexpr auto binding1_texture_dynamic_array = vk::DescriptorSetLayoutBinding{
 			.binding = 1,
 			.descriptorType = vk::DescriptorType::eCombinedImageSampler,
 			.descriptorCount = MAX_TEXTURE_COUNT,
-			.stageFlags = VULKAN_HPP_NAMESPACE::ShaderStageFlagBits::eAll
+			.stageFlags = vk::ShaderStageFlagBits::eAll,
 		};
 
 		constexpr auto bindings = std::to_array<vk::DescriptorSetLayoutBinding>({
@@ -80,12 +60,12 @@ namespace render
 	// Steps and helpers for creating material list
 	namespace
 	{
-		std::expected<vulkan::ArrayBuffer<MaterialInfo>, Error> create_info_buffer(
-			const vulkan::Context& context,
+		std::expected<graphics::ArrayBuffer<MaterialInfo>, Error> create_info_buffer(
+			const graphics::Context& context,
 			const std::span<const MaterialInfo> material_infos
 		) noexcept
 		{
-			auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+			auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 			if (!resource_creator_result)
 				return resource_creator_result.error().forward("Create resource creator failed");
 			auto resource_creator = std::move(*resource_creator_result);
@@ -112,12 +92,12 @@ namespace render
 			Error
 		>
 		collect_textures(
-			const vulkan::Context& context,
+			const graphics::Context& context,
 			const TextureList& texture_list,
 			const model::MaterialList& material_list
 		) noexcept
 		{
-			impl::MaterialCollector texture_collector;
+			MaterialCollector texture_collector;
 			std::vector<MaterialInfo> material_infos;
 			std::vector<model::Material::Mode> material_modes;
 
@@ -182,12 +162,12 @@ namespace render
 		{
 			const auto pool_sizes = std::to_array<vk::DescriptorPoolSize>({
 				{
-                 .type = vk::DescriptorType::eStorageBuffer,
-                 .descriptorCount = 1,
+				 .type = vk::DescriptorType::eStorageBuffer,
+				 .descriptorCount = 1,
 				 },
 				{
-                 .type = vk::DescriptorType::eCombinedImageSampler,
-                 .descriptorCount = static_cast<uint32_t>(texture_count),
+				 .type = vk::DescriptorType::eCombinedImageSampler,
+				 .descriptorCount = static_cast<uint32_t>(texture_count),
 				 },
 			});
 			const auto descriptor_pool_create_info =
@@ -228,7 +208,7 @@ namespace render
 		std::expected<void, Error> update_descriptor_set(
 			const vk::raii::Device& device,
 			vk::DescriptorSet descriptor_set,
-			vulkan::ArrayBufferRef<MaterialInfo> info_buffer,
+			graphics::ArrayBufferRef<MaterialInfo> info_buffer,
 			const std::vector<std::pair<vk::ImageView, vk::Sampler>>& combined
 		) noexcept
 		{
@@ -270,7 +250,7 @@ namespace render
 	std::pair<coro::task<std::expected<MaterialList, Error>>, std::shared_ptr<const MaterialList::Progress>>
 	MaterialList::create(
 		coro::thread_pool& thread_pool,
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const MaterialLayout& layout,
 		const model::MaterialList& material_list,
 		TextureList::LoadOption texture_load_option
@@ -284,7 +264,7 @@ namespace render
 	coro::task<std::expected<MaterialList, Error>> MaterialList::create_impl(
 		coro::thread_pool& thread_pool,
 		std::shared_ptr<Progress> progress,
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const MaterialLayout& layout,
 		const model::MaterialList& material_list,
 		TextureList::LoadOption texture_load_option

@@ -1,10 +1,12 @@
-#include "model/enum-conv.hpp"
-#include "model/texture.hpp"
+module;
 
 #include <libassert/assert.hpp>
-#include <vulkan/vulkan.hpp>
 
-namespace render::impl
+module render.model;
+
+import :impl.enum_conv;
+
+namespace render
 {
 	vk::Filter as_filter(model::Filter filter) noexcept
 	{

@@ -33,7 +33,7 @@ TEST_CASE("Normal")
 			render::TextureList::create(
 				*thread_pool,
 				util::Progress(),
-				vulkan::get_test_context().get(),
+				graphics::get_test_context().get(),
 				material_list,
 				load_option
 			)
@@ -51,8 +51,8 @@ TEST_CASE("Normal")
 
 	// Readback error texture
 	const auto write_error_result =
-		vulkan::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
-			vulkan::get_test_context().get(),
+		graphics::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
+			graphics::get_test_context().get(),
 			texture_list.get_color_texture(65).texture.image,
 			vk::ImageLayout::eShaderReadOnlyOptimal,
 			vk::Format::eR8G8B8A8Unorm,
@@ -68,8 +68,8 @@ TEST_CASE("Normal")
 
 	// readback valid texture
 	const auto write_valid_result =
-		vulkan::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
-			vulkan::get_test_context().get(),
+		graphics::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
+			graphics::get_test_context().get(),
 			texture_list.get_color_texture(0).texture.image,
 			vk::ImageLayout::eShaderReadOnlyOptimal,
 			vk::Format::eR8G8B8A8Unorm,
@@ -100,7 +100,7 @@ TEST_CASE("Exit on fail")
 			render::TextureList::create(
 				*thread_pool,
 				util::Progress(),
-				vulkan::get_test_context().get(),
+				graphics::get_test_context().get(),
 				material_list,
 				load_option
 			)
@@ -126,7 +126,7 @@ TEST_CASE("No exit on fail")
 			render::TextureList::create(
 				*thread_pool,
 				util::Progress(),
-				vulkan::get_test_context().get(),
+				graphics::get_test_context().get(),
 				material_list,
 				load_option
 			)

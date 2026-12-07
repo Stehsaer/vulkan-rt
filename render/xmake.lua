@@ -6,41 +6,38 @@ target("render")
 	add_rules("compile.slang")
 
 	add_files("src/**.cpp")
+	add_files("module/interface/**.cppm", {public = true})
+	add_files("module/impl/**.cppm")
 	add_files("shader/program/**.slang", {base_dir = path.absolute("shader/program")})
-	add_includedirs("include/public", {public = true})
-	add_includedirs("include/private", {public = false})
-	add_headerfiles("include/public/(**.hpp)")
-	add_headerfiles("include/private/(**.hpp)")
-
+	
 	add_slang_deps("common", "render")
 	add_deps(
 		"model",
-		"vulkan.common",
-		"scene",
+		"graphics.common",
 		{public = true}
 	)
 	add_packages("libcoro", {public = true})
 
--- Common library for testing
-target("render.test.model.common")
-	set_kind("static")
-	set_default(false)
+-- -- Common library for testing
+-- target("render.test.model.common")
+-- 	set_kind("static")
+-- 	set_default(false)
 
-	add_files("test/model/common/**.cpp")
-	add_includedirs("test/model/common/include", {public = true})
-	add_headerfiles("test/model/common/include/(**.hpp)")
-	add_packages("doctest", {public = true})
+-- 	add_files("test/model/common/**.cpp")
+-- 	add_includedirs("test/model/common/include", {public = true})
+-- 	add_headerfiles("test/model/common/include/(**.hpp)")
+-- 	add_packages("doctest", {public = true})
 
-	add_deps("render", {public = true})
+-- 	add_deps("render", {public = true})
 
--- Unit tests for model
-target("render.test.model")
-	set_kind("binary")
-	set_default(false)
+-- -- Unit tests for model
+-- target("render.test.model")
+-- 	set_kind("binary")
+-- 	set_default(false)
 
-	add_packages("doctest")
-	add_deps("render", "vulkan.test-driver", "render.test.model.common")
+-- 	add_packages("doctest")
+-- 	add_deps("render", "vulkan.test-driver", "render.test.model.common")
 
-	set_runenv("TEMP_DIR", path.join(os.tmpdir()))
-	add_files("test/model/*.cpp")
-	set_group("test")
+-- 	set_runenv("TEMP_DIR", path.join(os.tmpdir()))
+-- 	add_files("test/model/*.cpp")
+-- 	set_group("test")

@@ -33,21 +33,21 @@
 
 struct Context
 {
-	vulkan::HeadlessInstance instance_context;
-	vulkan::HeadlessDevice device_context;
+	graphics::HeadlessInstance instance_context;
+	graphics::HeadlessDevice device_context;
 
 	static std::expected<Context, Error> create() noexcept
 	{
-		const auto instance_feature = vulkan::InstanceFeature{.validation = true};
-		const auto device_config = vulkan::DeviceFeature();
+		const auto instance_feature = graphics::InstanceFeature{.validation = true};
+		const auto device_config = graphics::DeviceFeature();
 
 		auto instance_context_result =
-			vulkan::HeadlessInstance::create(vulkan::InstanceProperty{}, instance_feature);
+			graphics::HeadlessInstance::create(graphics::InstanceProperty{}, instance_feature);
 		if (!instance_context_result)
 			return instance_context_result.error().forward("Create instance context failed");
 		auto instance_context = std::move(*instance_context_result);
 
-		auto device_context_result = vulkan::HeadlessDevice::create(instance_context, device_config);
+		auto device_context_result = graphics::HeadlessDevice::create(instance_context, device_config);
 		if (!device_context_result)
 			return device_context_result.error().forward("Create device context failed");
 		auto device_context = std::move(*device_context_result);
@@ -126,7 +126,7 @@ static void check_bc3(const std::string_view& name, std::span<const std::byte> i
 	auto bc3_image = std::move(*bc3_image_result);
 
 	const auto context = context_ptr->device_context.get();
-	auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+	auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 	EXPECT_SUCCESS(resource_creator_result);
 	auto resource_creator = std::move(*resource_creator_result);
 
@@ -143,7 +143,7 @@ static void check_bc3(const std::string_view& name, std::span<const std::byte> i
 	const auto upload_result = resource_creator.execute_uploads(context);
 	EXPECT_SUCCESS(upload_result);
 
-	auto readback_image_result = vulkan::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
+	auto readback_image_result = graphics::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
 		context,
 		gpu_image,
 		vk::ImageLayout::eTransferSrcOptimal,
@@ -184,7 +184,7 @@ static void check_bc5(const std::string_view& name, std::span<const std::byte> i
 	auto bc5_image = std::move(*bc5_image_result);
 
 	const auto context = context_ptr->device_context.get();
-	auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+	auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 	EXPECT_SUCCESS(resource_creator_result);
 	auto resource_creator = std::move(*resource_creator_result);
 	auto gpu_image_result = resource_creator.create_image_bcn(
@@ -200,7 +200,7 @@ static void check_bc5(const std::string_view& name, std::span<const std::byte> i
 	const auto upload_result = resource_creator.execute_uploads(context);
 	EXPECT_SUCCESS(upload_result);
 
-	auto readback_image_result = vulkan::readback_image<image::Format::Unorm8, image::Layout::RG>(
+	auto readback_image_result = graphics::readback_image<image::Format::Unorm8, image::Layout::RG>(
 		context,
 		gpu_image,
 		vk::ImageLayout::eTransferSrcOptimal,
@@ -242,7 +242,7 @@ static void check_bc7(const std::string_view& name, std::span<const std::byte> i
 	auto bc7_image = std::move(*bc7_image_result);
 
 	const auto context = context_ptr->device_context.get();
-	auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+	auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 	EXPECT_SUCCESS(resource_creator_result);
 	auto resource_creator = std::move(*resource_creator_result);
 	auto gpu_image_result = resource_creator.create_image_bcn(
@@ -258,7 +258,7 @@ static void check_bc7(const std::string_view& name, std::span<const std::byte> i
 	const auto upload_result = resource_creator.execute_uploads(context);
 	EXPECT_SUCCESS(upload_result);
 
-	auto readback_image_result = vulkan::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
+	auto readback_image_result = graphics::readback_image<image::Format::Unorm8, image::Layout::RGBA>(
 		context,
 		gpu_image,
 		vk::ImageLayout::eTransferSrcOptimal,

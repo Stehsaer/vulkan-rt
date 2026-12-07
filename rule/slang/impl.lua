@@ -216,11 +216,12 @@ function prepare_file(target, source_path, opt)
 	);
 
 	depend.on_changed(function ()
-		io.writefile(files.header, header_file_content)
+		if not os.isfile(files.header) or io.readfile(files.header) ~= header_file_content then
+			io.writefile(files.header, header_file_content)
+		end
 	end,{
-		files = table.join(dependencies, {files.source}),
-		dependfile = target:dependfile(files.source),
-		lastmtime = os.mtime(files.header),
+		files = files.source,
+		dependfile = target:dependfile(files.source.. ".header-gen"),
 		changed = target:is_rebuilt() or not os.exists(files.header)
 	})
 end
@@ -235,6 +236,7 @@ function build_file(target, source_path, opt)
 	local plat = target:plat()
 
 	local debug = target:extraconf("rules", rule_name, "debug") or config.mode() == "debug"
+	local dependencies = os.exists(files.spv .. ".d") and _parse_dependencies(io.readfile(files.spv .. ".d")) or {}
 
 	depend.on_changed(function() 
 		progress.show(opt.progress, "${color.build.object}compiling.slang %s", source_path)
@@ -246,9 +248,8 @@ function build_file(target, source_path, opt)
 			plat = plat
 		})
 	end, {
-		files = files.header,
-		dependfile = target:dependfile(files.header),
-		lastmtime = os.mtime(files.object),
+		files = table.join(dependencies, {files.source}),
+		dependfile = target:dependfile(files.source .. ".source-gen"),
 		changed = target:is_rebuilt() or not os.exists(files.object)
 	})
 

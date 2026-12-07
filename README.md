@@ -47,7 +47,7 @@ Personal experimental vulkan ray-tracing project. Currently WIP.
 
 - Supports Vulkan 1.4+
 - Supports Vulkan hardware raytracing
-- See [`context.hpp`](vulkan/common/include/vulkan/common/context.hpp) for detailed requirements
+- See [`context.cppm`](graphics/common/module/common/context.cppm) for detailed requirements
 
 ### Building
 

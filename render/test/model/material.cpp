@@ -14,14 +14,14 @@ TEST_CASE("Normal")
 {
 	const auto material = test::create_material_list();
 
-	auto material_layout_result = render::MaterialLayout::create(vulkan::get_test_context().get());
+	auto material_layout_result = render::MaterialLayout::create(graphics::get_test_context().get());
 	EXPECT_SUCCESS(material_layout_result);
 	auto layout = std::move(*material_layout_result);
 
 	auto thread_pool = coro::thread_pool::make_unique();
 	auto [material_task, material_progress] = render::MaterialList::create(
 		*thread_pool,
-		vulkan::get_test_context().get(),
+		graphics::get_test_context().get(),
 		layout,
 		material,
 		render::TextureList::LoadOption{}
@@ -36,14 +36,14 @@ TEST_CASE("Erroneous material")
 
 	const auto material = test::create_erroneous_material_list();
 
-	auto material_layout_result = render::MaterialLayout::create(vulkan::get_test_context().get());
+	auto material_layout_result = render::MaterialLayout::create(graphics::get_test_context().get());
 	EXPECT_SUCCESS(material_layout_result);
 	auto layout = std::move(*material_layout_result);
 
 	auto thread_pool = coro::thread_pool::make_unique();
 	auto [material_task, material_progress] = render::MaterialList::create(
 		*thread_pool,
-		vulkan::get_test_context().get(),
+		graphics::get_test_context().get(),
 		layout,
 		material,
 		render::TextureList::LoadOption{.exit_on_failed_load = true}

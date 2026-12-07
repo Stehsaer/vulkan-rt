@@ -1,17 +1,10 @@
-#include "image/impl/decode.hpp"
-#include "common/container/error.hpp"
-#include "image/common.hpp"
+module;
 
-#include <cstddef>
-#include <cstdint>
-#include <expected>
 #include <libassert/assert.hpp>
-#include <ranges>
-#include <span>
 #include <stb_image.h>
-#include <utility>
-#include <vector>
 #include <webp/decode.h>
+
+module image;
 
 namespace image::impl
 {

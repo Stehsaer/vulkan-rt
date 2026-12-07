@@ -1,75 +1,29 @@
-#include "page/error.hpp"
-#include "common/container/error.hpp"
-#include "helper/imgui-page.hpp"
-#include "resource/context.hpp"
+module;
 
-#include <expected>
-#include <format>
 #include <imgui.h>
-#include <iterator>
-#include <memory>
-#include <ranges>
-#include <string>
-#include <utility>
-#include <vulkan/vulkan.hpp>
+
+module main.page.error;
 
 namespace page
 {
-	std::expected<ErrorPage, Error> ErrorPage::from(
-		resource::Context context,
-		Error error,
-		std::string error_title,
-		std::string hint_message
-	) noexcept
+	std::expected<std::unique_ptr<Page>, Error> ErrorPage::run() noexcept
 	{
-		auto image_page_result =
-			helper::ImGuiPage::create(context.device.get(), context.swapchain->image_count);
-		if (!image_page_result) return image_page_result.error().forward("Create ImGui page failed");
-		auto image_page = std::move(*image_page_result);
+		while (!quit_signaled)
+		{
+			if (const auto result = render(
+					context->instance,
+					context->device,
+					context->swapchain,
+					context->scene_render_resource
+				);
+				!result)
+				return result.error().forward("Render page failed");
+		}
 
-		return ErrorPage(
-			std::make_unique<resource::Context>(std::move(context)),
-			std::move(image_page),
-			std::move(error),
-			std::move(error_title),
-			std::move(hint_message)
-		);
+		return nullptr;
 	}
 
-	std::expected<ErrorPage::ResultType, Error> ErrorPage::run_frame() noexcept
-	{
-		const auto ui_result = imgui_page.run_frame(*context, [this] { return ui_logic(); });
-
-		switch (ui_result.tag())
-		{
-		case helper::ImGuiPage::ResultState::Success:
-		{
-			const auto quit = ui_result.get<helper::ImGuiPage::ResultState::Success>();
-
-			if (quit)
-			{
-				if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-				return ResultType::from<Result::Quit>();
-			}
-			else
-			{
-				return ResultType::from<Result::Continue>();
-			}
-		}
-		case helper::ImGuiPage::ResultState::Quit:
-			if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-			return error.forward("User quit from error page");
-
-		case helper::ImGuiPage::ResultState::Error:
-			if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-			return ui_result.get<helper::ImGuiPage::ResultState::Error>();
-
-		default:
-			return Error("Invalid state");
-		}
-	}
-
-	bool ErrorPage::ui_logic() const noexcept
+	std::expected<void, Error> ErrorPage::on_gui(bool quit_signaled) noexcept
 	{
 		const auto viewport_size = ImGui::GetIO().DisplaySize;
 		ImGui::SetNextWindowPos({viewport_size.x / 2, viewport_size.y / 2}, ImGuiCond_Always, {0.5f, 0.5f});
@@ -102,6 +56,7 @@ namespace page
 		ImGui::End();
 		ImGui::PopStyleVar();
 
-		return false;
+		this->quit_signaled |= quit_signaled;
+		return {};
 	}
 }

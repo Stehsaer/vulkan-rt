@@ -1,41 +1,21 @@
-#include "page/load.hpp"
-#include "argument.hpp"
-#include "common/container/async.hpp"
-#include "common/container/error.hpp"
-#include "common/container/tagged-type.hpp"
-#include "common/util/overload.hpp"
-#include "helper/imgui-page.hpp"
-#include "model/gltf.hpp"
-#include "page/error.hpp"
-#include "page/render.hpp"
-#include "render/model/material.hpp"
-#include "render/model/model.hpp"
-#include "render/model/texture-list.hpp"
-#include "render/model/texture.hpp"
-#include "render/model/tlas.hpp"
-#include "resource/context.hpp"
+module;
 
-#include <chrono>
 #include <coro/sync_wait.hpp>
 #include <coro/thread_pool.hpp>
-#include <expected>
-#include <filesystem>
-#include <functional>
-#include <future>
-#include <glm/ext/matrix_float4x4.hpp>
 #include <imgui.h>
 #include <libassert/assert.hpp>
-#include <memory>
-#include <print>
-#include <string>
-#include <tuple>
-#include <utility>
-#include <vulkan/vulkan.hpp>
+
+module main.page.load;
+
+import glm;
+import main.page.error;
+import main.page.render;
+import util.overload;
 
 namespace page
 {
 	std::expected<std::tuple<render::Model, render::Tlas>, Error> LoadPage::load_model_task(
-		std::shared_ptr<const resource::Context> context,  // NOLINT: intended to own
+		std::shared_ptr<GraphicsContext> context,  // NOLINT: intended to own
 		const render::MaterialLayout& material_layout,
 		Argument argument,
 		TaskProgress& progress
@@ -60,7 +40,7 @@ namespace page
 
 		const auto texture_load_opt = render::TextureList::LoadOption{
 			.color_load_strategy = render::Texture::ColorLoadStrategy::BalancedBC,
-			.exit_on_failed_load = true
+			.exit_on_failed_load = true,
 		};
 
 		auto [model_task, model_progress] = render::Model::create(
@@ -88,33 +68,28 @@ namespace page
 		return std::make_tuple(std::move(model), std::move(tlas));
 	}
 
-	std::expected<LoadPage, Error> LoadPage::from(resource::Context context, Argument argument) noexcept
+	std::expected<LoadPage, Error> LoadPage::from(
+		const std::shared_ptr<GraphicsContext>& context,
+		Argument argument
+	) noexcept
 	{
-		auto material_layout_result = render::MaterialLayout::create(context.device.get());
+		auto material_layout_result = render::MaterialLayout::create(context->device.get());
 		if (!material_layout_result)
 			return material_layout_result.error().forward("Create material layout failed");
+
 		auto material_layout = std::make_unique<render::MaterialLayout>(std::move(*material_layout_result));
-
-		auto imgui_page_result =
-			helper::ImGuiPage::create(context.device.get(), context.swapchain->image_count);
-		if (!imgui_page_result) return imgui_page_result.error().forward("Create ImGui page failed");
-		auto imgui_page = std::move(*imgui_page_result);
-
 		auto progress = std::make_unique<TaskProgress>(TaskProgress::from<TaskProgressState::Preparing>());
-		auto context_res = std::make_shared<resource::Context>(std::move(context));
-
 		auto model_future = std::async(
 			std::launch::async,
 			load_model_task,
-			context_res,
+			context,
 			std::cref(*material_layout),
 			std::move(argument),
 			std::ref(*progress)
 		);
 
 		return LoadPage(
-			std::move(context_res),
-			std::move(imgui_page),
+			context,
 			Task{
 				.material_layout = std::move(material_layout),
 				.progress = std::move(progress),
@@ -123,78 +98,40 @@ namespace page
 		);
 	}
 
-	std::expected<LoadPage::ResultType, Error> LoadPage::run_frame() noexcept
+	std::expected<std::unique_ptr<Page>, Error> LoadPage::run() noexcept
 	{
-		switch (state_data.tag())
+		while (true)
 		{
-		case State::Loading:
-		{
-			auto new_state_result = imgui_page.run_frame(*context, [this] {
-				return ui(std::move(state_data).get<State::Loading>());
-			});
+			if (const auto result = render(
+					context->instance,
+					context->device,
+					context->swapchain,
+					context->scene_render_resource
+				);
+				!result)
+				return result.error().forward("Render page failed");
 
-			switch (new_state_result.tag())
+			if (task.model_future.ready())
 			{
-			case helper::ImGuiPage::ResultState::Success:
-				state_data = std::move(new_state_result).get<helper::ImGuiPage::ResultState::Success>();
-				return ResultType::from<Result::Continue>();
+				auto result = std::move(task.model_future).get();
+				if (!result)
+					return std::make_unique<ErrorPage>(
+						context,
+						result.error(),
+						"Load Procedure Failed",
+						std::format(
+							"{}. Check the path or the model and try again",
+							result.error().root()->message
+						)
+					);
 
-			case helper::ImGuiPage::ResultState::Wait:
-				// ui not executed, `state_data` still valid
-				return ResultType::from<Result::Continue>();
+				auto [model, tlas] = std::move(*result);
 
-			case helper::ImGuiPage::ResultState::Quit:
-				std::ignore = std::move(state_data).get<State::Loading>().model_future.get();
-				if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-				return ResultType::from<Result::Quit>();
+				auto render_page = RenderPage::create(context, std::move(model), std::move(tlas));
+				if (!render_page) return render_page.error().forward("Create render page failed");
 
-			case helper::ImGuiPage::ResultState::Error:
-				if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-				return std::move(new_state_result).get<helper::ImGuiPage::ResultState::Error>();
-
-			default:
-				UNREACHABLE("Invalid state");
+				return std::move(*render_page).as_ptr();
 			}
-		}
-		case State::Error:
-		{
-			if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-			auto error_page_result = ErrorPage::from(
-				std::move(*context),
-				state_data.get<State::Error>(),
-				"Load model failed",
-				"Check the model file."
-			);
-			if (!error_page_result) return error_page_result.error().forward("Create error page failed");
-
-			return ResultType::from<Result::SwitchPage>(
-				std::make_unique<ErrorPage>(std::move(*error_page_result))
-			);
-		}
-
-		case State::Quiting:
-			if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-			return state_data.get<State::Quiting>();
-
-		case State::Success:
-		{
-			auto& success_data = state_data.get<State::Success>();
-			if (const auto result = context->device->waitIdle(); !result) return Error::from(result);
-
-			auto render_page_result = RenderPage::create(
-				context,
-				std::move(*success_data.material_layout),
-				std::move(success_data.model),
-				std::move(success_data.tlas)
-			);
-			if (!render_page_result) return render_page_result.error().forward("Create render page failed");
-
-			return ResultType::from<Result::SwitchPage>(
-				std::make_unique<RenderPage>(std::move(*render_page_result))
-			);
-		}
-		default:
-			UNREACHABLE("Invalid state");
 		}
 	}
 
@@ -266,7 +203,7 @@ namespace page
 		}
 	}
 
-	LoadPage::StateData LoadPage::ui(Task task) noexcept
+	std::expected<void, Error> LoadPage::on_gui(bool quit_signaled [[maybe_unused]]) noexcept
 	{
 		begin_centered_window("Loading");
 		switch (task.progress->tag())
@@ -310,20 +247,6 @@ namespace page
 		}
 		ImGui::End();
 
-		if (task.model_future.ready())
-		{
-			auto result = std::move(task.model_future).get();
-			if (!result) return StateData::from<State::Error>(result.error());
-
-			auto [model, tlas] = std::move(*result);
-
-			return StateData::from<State::Success>({
-				.model = std::move(model),
-				.tlas = std::move(tlas),
-				.material_layout = std::move(task.material_layout),
-			});
-		}
-
-		return StateData::from<State::Loading>(std::move(task));
+		return {};
 	}
 }

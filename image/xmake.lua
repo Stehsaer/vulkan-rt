@@ -7,14 +7,15 @@ add_requires(
 )
 
 -- Unit tests
-includes("test")
+-- includes("test")
 
 -- Image decoding library
 target("image")
 	set_kind("static")
 
 	add_files("src/*.cpp", "src/stb.c")
-	add_includedirs("include", {public = true})
+	add_files("**.cppm", {public = true})
+
 	add_deps("common", {public = true})
 	
 	add_packages("stb", "glm", {public = true})

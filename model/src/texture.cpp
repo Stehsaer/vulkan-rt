@@ -1,19 +1,10 @@
-#include "model/texture.hpp"
-#include "common/container/error.hpp"
-#include "image/common.hpp"
-#include "image/image.hpp"
+module;
 
-#include <cstddef>
-#include <expected>
-#include <filesystem>
-#include <format>
-#include <glm/ext/vector_uint4_sized.hpp>
 #include <mio/mmap.hpp>
-#include <span>
-#include <system_error>
-#include <utility>
-#include <variant>
-#include <vector>
+
+module model;
+
+import image;
 
 namespace model
 {

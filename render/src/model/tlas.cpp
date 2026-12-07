@@ -1,32 +1,15 @@
-#include "render/model/tlas.hpp"
-#include "common/container/error.hpp"
-#include "common/util/align.hpp"
-#include "model/hierarchy.hpp"
-#include "render/model/model.hpp"
-#include "vulkan/common/alloc/allocator.hpp"
-#include "vulkan/common/alloc/buffer.hpp"
-#include "vulkan/common/context.hpp"
-#include "vulkan/common/numeric/glm.hpp"
-#include "vulkan/common/util/command-runner.hpp"
-#include "vulkan/common/util/static-resource-creator.hpp"
+module render.model;
 
-#include <cstdint>
-#include <expected>
-#include <glm/ext/matrix_float4x4.hpp>
-#include <ranges>
-#include <span>
-#include <utility>
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_raii.hpp>
+import graphics.command_runner;
+import util.align;
 
 namespace render
 {
 	namespace
 	{
-		std::expected<vulkan::ArrayBuffer<vk::AccelerationStructureInstanceKHR>, Error>
+		std::expected<graphics::ArrayBuffer<vk::AccelerationStructureInstanceKHR>, Error>
 		create_instance_buffer(
-			const vulkan::Context& context,
+			const graphics::Context& context,
 			const Model& model,
 			std::span<const glm::mat4> transforms
 		) noexcept
@@ -38,7 +21,7 @@ namespace render
 					);
 
 					return vk::AccelerationStructureInstanceKHR{
-						.transform = vulkan::to<vk::TransformMatrixKHR>(transforms[drawcall.node_index]),
+						.transform = graphics::to<vk::TransformMatrixKHR>(transforms[drawcall.node_index]),
 						.instanceCustomIndex = model.mesh_list->mesh_ranges_array[drawcall.mesh_index].offset,
 						.mask = 0xff,
 						.instanceShaderBindingTableRecordOffset = 0,
@@ -52,7 +35,7 @@ namespace render
 				model.hierarchy.get_renderables() | std::views::transform(get_tlas_instance)
 			);
 
-			auto resource_creator_result = vulkan::StaticResourceCreator::create(context);
+			auto resource_creator_result = graphics::StaticResourceCreator::create(context);
 			if (!resource_creator_result)
 				return resource_creator_result.error().forward("Create resource creator failed");
 			auto resource_creator = std::move(*resource_creator_result);
@@ -75,7 +58,7 @@ namespace render
 	}
 
 	std::expected<Tlas, Error> Tlas::build(
-		const vulkan::Context& context,
+		const graphics::Context& context,
 		const Model& model,
 		std::span<const glm::mat4> transforms
 	) noexcept
@@ -133,7 +116,7 @@ namespace render
 				.usage =
 					vk::BufferUsageFlagBits::eStorageBuffer | vk::BufferUsageFlagBits::eShaderDeviceAddress,
 			},
-			vulkan::MemoryUsage::GpuOnly
+			graphics::MemoryUsage::GpuOnly
 		);
 		auto tlas_buffer_result = context.allocator.create_buffer(
 			{
@@ -141,7 +124,7 @@ namespace render
 				.usage = vk::BufferUsageFlagBits::eAccelerationStructureStorageKHR
 					| vk::BufferUsageFlagBits::eShaderDeviceAddress,
 			},
-			vulkan::MemoryUsage::GpuOnly
+			graphics::MemoryUsage::GpuOnly
 		);
 
 		if (!scratch_buffer_result)
@@ -173,7 +156,7 @@ namespace render
 
 		/* Build TLAS */
 
-		auto runner_result = vulkan::CommandRunner::create(context);
+		auto runner_result = graphics::CommandRunner::create(context);
 		if (!runner_result) return runner_result.error().forward("Create command runner failed");
 		auto runner = std::move(*runner_result);
 
