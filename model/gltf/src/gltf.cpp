@@ -66,6 +66,10 @@ namespace model::gltf
 			co_return Model::assemble(std::move(material_list), std::move(meshes), std::move(hierarchy));
 		}
 
+		constexpr auto FASTGLTF_EXT = fastgltf::Extensions::EXT_texture_webp
+			| fastgltf::Extensions::KHR_lights_punctual
+			| fastgltf::Extensions::KHR_materials_emissive_strength;
+
 		coro::task<std::expected<Model, Error>> load_from_file_impl(
 			coro::thread_pool& thread_pool,
 			std::shared_ptr<Progress> progress,
@@ -91,7 +95,7 @@ namespace model::gltf
 				co_return Error("Open file failed", std::format("Path: {}", path.string()));
 
 			auto result =
-				fastgltf::Parser(fastgltf::Extensions::EXT_texture_webp)
+				fastgltf::Parser(FASTGLTF_EXT)
 					.loadGltf(file_stream, path.parent_path(), fastgltf::Options::DecomposeNodeMatrices);
 			if (!result)
 			{
@@ -132,7 +136,7 @@ namespace model::gltf
 			auto binary_stream = std::move(binary_stream_result.get());
 
 			auto result =
-				fastgltf::Parser(fastgltf::Extensions::EXT_texture_webp)
+				fastgltf::Parser(FASTGLTF_EXT)
 					.loadGltf(
 						binary_stream,
 						std::filesystem::path(),

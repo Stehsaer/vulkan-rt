@@ -20,7 +20,7 @@ namespace page
 				return result.error().forward("Render page failed");
 		}
 
-		return nullptr;
+		return error;
 	}
 
 	std::expected<void, Error> ErrorPage::on_gui(bool quit_signaled) noexcept

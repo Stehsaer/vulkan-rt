@@ -13,7 +13,7 @@ namespace model::gltf
 	{
 		Material::Param param;
 		param.base_color_factor = to_glm(material.pbrData.baseColorFactor);
-		param.emissive_factor = to_glm(material.emissiveFactor);
+		param.emissive_factor = to_glm(material.emissiveFactor) * material.emissiveStrength;
 		param.alpha_cutoff = material.alphaCutoff;
 		param.metallic_factor = material.pbrData.metallicFactor;
 		param.roughness_factor = material.pbrData.roughnessFactor;
