@@ -8,37 +8,22 @@ import vulkan;
 export namespace graphics::platform
 {
 	///
-	/// @brief Get instance layers given specific feature
-	///
-	/// @param feature Instance features
-	/// @return Set of layer strings
-	///
-	[[nodiscard]]
-	std::set<std::string> get_instance_layers(const InstanceFeature& feature) noexcept;
-
-	///
-	/// @brief Get instance extensions given specific feature
-	///
-	/// @param feature Instance features
-	/// @return Set of extension strings
-	///
-	[[nodiscard]]
-	std::set<std::string> get_instance_extensions(const InstanceFeature& feature) noexcept;
-
-	///
 	/// @brief Create a vulkan instance
 	///
-	/// @param context Vulkan primary context
-	/// @param property Instance property
-	/// @param requested_layers Requested layers, obtained by `get_instance_layers`
-	/// @param requested_extensions Requested extensions, obtained by `get_instance_extensions`
-	/// @return
+	/// @param required_layers Required layers, in addition to implied layers
+	/// @param required_extensions Required extensions, in addition to implied extensions
+	/// @param optional_layers Optional layers, in addition to implied layers
+	/// @param optional_extensions Optional extensions, in addition to implied extensions
+	/// @return Created instance, and its final feature
 	///
 	[[nodiscard]]
-	std::expected<vk::raii::Instance, Error> create_instance(
+	std::expected<std::pair<vk::raii::Instance, InstanceFeature>, Error> create_instance(
 		const vk::raii::Context& context,
 		const InstanceProperty& property,
-		const std::set<std::string>& requested_layers,
-		const std::set<std::string>& requested_extensions
+		const InstanceFeature& feature,
+		const std::set<std::string>& required_layers = {},
+		const std::set<std::string>& required_extensions = {},
+		const std::set<std::string>& optional_layers = {},
+		const std::set<std::string>& optional_extensions = {}
 	) noexcept;
 }

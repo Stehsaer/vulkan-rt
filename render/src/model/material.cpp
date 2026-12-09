@@ -162,12 +162,12 @@ namespace render
 		{
 			const auto pool_sizes = std::to_array<vk::DescriptorPoolSize>({
 				{
-				 .type = vk::DescriptorType::eStorageBuffer,
-				 .descriptorCount = 1,
+                 .type = vk::DescriptorType::eStorageBuffer,
+                 .descriptorCount = 1,
 				 },
 				{
-				 .type = vk::DescriptorType::eCombinedImageSampler,
-				 .descriptorCount = static_cast<uint32_t>(texture_count),
+                 .type = vk::DescriptorType::eCombinedImageSampler,
+                 .descriptorCount = static_cast<uint32_t>(texture_count),
 				 },
 			});
 			const auto descriptor_pool_create_info =

@@ -389,7 +389,7 @@ namespace render
 									 .opaque_double_sided = std::move(chunk[1]),
 									 .masked_single_sided = std::move(chunk[2]),
 									 .masked_double_sided = std::move(chunk[3]),
-							 };
+								 };
 							 return data_sets;
 						 })
 			   )

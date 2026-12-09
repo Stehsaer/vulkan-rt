@@ -32,12 +32,20 @@ export namespace graphics
 	};
 
 	///
-	/// @brief Instance feature
+	/// @brief Instance feature.
 	/// @note Some layers and extensions are not controlled by this struct
 	///
 	struct InstanceFeature
 	{
+		/* Optional Layers */
+
+		/// @brief Validation layer
 		bool validation = config::DEFAULT_VALIDATION_ENABLED;
+
+		/* Optional Extensions */
+
+		/// @brief Debug utility (marker, object names etc.)
+		bool debug_util = true;
 	};
 
 	///
@@ -94,8 +102,8 @@ export namespace graphics
 		///
 		bool raytracing = false;
 
-		/* On-demand Features */
-		// Runs on fallback policies if not present
+		/* Optional Features */
+		// These are best-efforts. Set to `true` to request
 	};
 
 	///
@@ -129,13 +137,16 @@ export namespace graphics
 		const vk::raii::Device& device;
 		const graphics::Allocator& allocator;
 
-		// Main queue, available for compute, transfer and graphics
+		/// @brief Main queue, available for compute, transfer and graphics
 		const DeviceQueue& queue;
 
-		// Mutex for synchronizing queue submissions, use it only when multi-threading
+		/// @brief Mutex for synchronizing queue submissions, use it only when multi-threading
 		std::mutex& submit_mutex;
 
-		// Device Feature
+		/// @brief Instance feature
+		InstanceFeature instance_feature;
+
+		/// @brief Device feature
 		DeviceFeature feature;
 	};
 }

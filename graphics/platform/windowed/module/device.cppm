@@ -55,6 +55,7 @@ export namespace graphics
 				.allocator = *allocator,
 				.queue = *render_queue,
 				.submit_mutex = *submit_mutex,
+				.instance_feature = instance_feature,
 				.feature = device_feature,
 			};
 		}
@@ -75,6 +76,7 @@ export namespace graphics
 		std::shared_ptr<const DeviceQueue> render_queue;
 		std::shared_ptr<const DeviceQueue> present_queue;
 
+		InstanceFeature instance_feature;
 		DeviceFeature device_feature;
 
 		explicit WindowedDevice(
@@ -83,6 +85,7 @@ export namespace graphics
 			graphics::Allocator allocator,
 			std::shared_ptr<const DeviceQueue> render_queue,
 			std::shared_ptr<const DeviceQueue> present_queue,
+			InstanceFeature instance_feature,
 			DeviceFeature device_feature
 		) :
 			phy_device(std::make_unique<vk::raii::PhysicalDevice>(std::move(phy_device))),
@@ -91,6 +94,7 @@ export namespace graphics
 			submit_mutex(std::make_unique<std::mutex>()),
 			render_queue(std::move(render_queue)),
 			present_queue(std::move(present_queue)),
+			instance_feature(instance_feature),
 			device_feature(device_feature)
 		{}
 

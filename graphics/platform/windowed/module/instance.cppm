@@ -72,35 +72,44 @@ export namespace graphics
 		std::unique_ptr<SDL_Window, WindowDeleter> window;
 		std::unique_ptr<vk::raii::Instance> instance;
 		std::unique_ptr<std::remove_pointer_t<VkSurfaceKHR>, SurfaceDeleter> surface;
+		InstanceFeature feature;
 
 		explicit WindowedInstance(
 			std::unique_ptr<SDLContextDestroyer> context_destroyer,
 			vk::raii::Context context,
 			std::unique_ptr<SDL_Window, WindowDeleter> window,
 			vk::raii::Instance instance,
-			std::unique_ptr<std::remove_pointer_t<VkSurfaceKHR>, SurfaceDeleter> surface
+			std::unique_ptr<std::remove_pointer_t<VkSurfaceKHR>, SurfaceDeleter> surface,
+			InstanceFeature feature
 		) noexcept :
 			context_destroyer(std::move(context_destroyer)),
 			context(std::move(context)),
 			window(std::move(window)),
 			instance(std::make_unique<vk::raii::Instance>(std::move(instance))),
-			surface(std::move(surface))
+			surface(std::move(surface)),
+			feature(feature)
 		{}
 
-		struct VisitProxy
+		struct View
 		{
 			const vk::raii::Instance& instance;
 			SDL_Window* window;
 			vk::SurfaceKHR surface;
+			InstanceFeature feature;
 
-			const VisitProxy* operator->() const noexcept { return this; }
+			const View* operator->() const noexcept { return this; }
 		};
 
 	  public:
 
-		VisitProxy operator->() const noexcept
+		View operator->() const noexcept
 		{
-			return VisitProxy{.instance = *instance, .window = window.get(), .surface = surface.get()};
+			return View{
+				.instance = *instance,
+				.window = window.get(),
+				.surface = surface.get(),
+				.feature = feature,
+			};
 		}
 
 		WindowedInstance(const WindowedInstance&) = delete;

@@ -166,6 +166,7 @@ namespace graphics
 			std::move(device),
 			std::move(allocator),
 			std::move(render_queue),
+			instance->feature,
 			feature
 		);
 	}

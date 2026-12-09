@@ -677,19 +677,24 @@ namespace graphics
 
 		struct Frame
 		{
-			std::vector<std::variant<vk::Image, graphics::Image>> slots;
-			std::flat_map<std::pair<uint32_t, uint32_t>, RenderImageAccess> slot_states;
-			std::vector<std::variant<vk::ImageView, vk::raii::ImageView>> view_slots;
+			using ImageSlots = std::vector<std::variant<vk::Image, graphics::Image>>;
 
-			static std::expected<Frame, Error> create(
-				const Context& context,
-				const RenderSchedule& schedule
-			) noexcept;
+			// (slot_index, level) -> prev_state
+			using ImageSlotState = std::flat_map<std::pair<uint32_t, uint32_t>, RenderImageAccess>;
+
+			using ViewSlots = std::vector<std::variant<vk::ImageView, vk::raii::ImageView>>;
+
+			ImageSlots slots;
+			ImageSlotState slot_states;
+			ViewSlots view_slots;
 		};
+
+		friend struct FrameCreateImpl;
 
 		util::Cycle<Frame> frames;
 		RenderSchedule schedule;
 		std::vector<vk::ImageMemoryBarrier2> cache;
+		bool enable_debug_marker;
 
 		using StateRecord = util::EnumVariant<
 			util::Tag<State::Idle>,
@@ -701,9 +706,10 @@ namespace graphics
 
 		void run_barriers(const vk::raii::CommandBuffer& command_buffer, uint32_t idx) noexcept;
 
-		explicit RenderRuntime(util::Cycle<Frame> frames, RenderSchedule schedule) :
+		explicit RenderRuntime(util::Cycle<Frame> frames, RenderSchedule schedule, bool enable_debug_marker) :
 			frames(std::move(frames)),
-			schedule(std::move(schedule))
+			schedule(std::move(schedule)),
+			enable_debug_marker(enable_debug_marker)
 		{}
 
 	  public:

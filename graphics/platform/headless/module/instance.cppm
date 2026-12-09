@@ -32,27 +32,37 @@ export namespace graphics
 		VulkanLibrary vulkan_loader;
 		vk::raii::Context context;
 		std::unique_ptr<vk::raii::Instance> instance;
+		InstanceFeature feature;
 
 		explicit HeadlessInstance(
 			VulkanLibrary vulkan_loader,
 			vk::raii::Context context,
-			vk::raii::Instance instance
+			vk::raii::Instance instance,
+			InstanceFeature feature
 		) :
 			vulkan_loader(std::move(vulkan_loader)),
 			context(std::move(context)),
-			instance(std::make_unique<vk::raii::Instance>(std::move(instance)))
+			instance(std::make_unique<vk::raii::Instance>(std::move(instance))),
+			feature(feature)
 		{}
 
-		struct VisitProxy
+		struct View
 		{
 			const vk::raii::Instance& instance;
+			InstanceFeature feature;
 
 			auto operator->() const noexcept { return this; }
 		};
 
 	  public:
 
-		VisitProxy operator->() const noexcept { return {.instance = *instance}; }
+		View operator->() const noexcept
+		{
+			return {
+				.instance = *instance,
+				.feature = feature,
+			};
+		}
 
 		HeadlessInstance(const HeadlessInstance&) = delete;
 		HeadlessInstance(HeadlessInstance&&) = default;

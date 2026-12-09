@@ -196,6 +196,7 @@ namespace graphics
 			std::move(allocator),
 			std::move(render_queue),
 			std::move(present_queue),
+			context->feature,
 			feature
 		);
 	}

@@ -87,16 +87,16 @@ namespace graphics
 			"maxComputeSharedMemorySize"_key = Number(limits.maxComputeSharedMemorySize),
 			"maxComputeWorkGroupCount"_key =
 				{
-				   "x"_key = Number(limits.maxComputeWorkGroupCount[0]),
-				   "y"_key = Number(limits.maxComputeWorkGroupCount[1]),
-				   "z"_key = Number(limits.maxComputeWorkGroupCount[2]),
+                   "x"_key = Number(limits.maxComputeWorkGroupCount[0]),
+                   "y"_key = Number(limits.maxComputeWorkGroupCount[1]),
+                   "z"_key = Number(limits.maxComputeWorkGroupCount[2]),
 				   },
 			"maxComputeWorkGroupInvocations"_key = Number(limits.maxComputeWorkGroupInvocations),
 			"maxComputeWorkGroupSize"_key =
 				{
-				   "x"_key = Number(limits.maxComputeWorkGroupSize[0]),
-				   "y"_key = Number(limits.maxComputeWorkGroupSize[1]),
-				   "z"_key = Number(limits.maxComputeWorkGroupSize[2]),
+                   "x"_key = Number(limits.maxComputeWorkGroupSize[0]),
+                   "y"_key = Number(limits.maxComputeWorkGroupSize[1]),
+                   "z"_key = Number(limits.maxComputeWorkGroupSize[2]),
 				   },
 			"subPixelPrecisionBits"_key = Number(limits.subPixelPrecisionBits),
 			"subTexelPrecisionBits"_key = Number(limits.subTexelPrecisionBits),
@@ -108,13 +108,13 @@ namespace graphics
 			"maxViewports"_key = Number(limits.maxViewports),
 			"maxViewportDimensions"_key =
 				{
-				   "x"_key = Number(limits.maxViewportDimensions[0]),
-				   "y"_key = Number(limits.maxViewportDimensions[1]),
+                   "x"_key = Number(limits.maxViewportDimensions[0]),
+                   "y"_key = Number(limits.maxViewportDimensions[1]),
 				   },
 			"viewportBoundsRange"_key =
 				{
-				   "x"_key = Number(limits.viewportBoundsRange[0]),
-				   "y"_key = Number(limits.viewportBoundsRange[1]),
+                   "x"_key = Number(limits.viewportBoundsRange[0]),
+                   "y"_key = Number(limits.viewportBoundsRange[1]),
 				   },
 			"viewportSubPixelBits"_key = Number(limits.viewportSubPixelBits),
 			"minMemoryMapAlignment"_key = Number(limits.minMemoryMapAlignment),
@@ -154,13 +154,13 @@ namespace graphics
 			"discreteQueuePriorities"_key = Number(limits.discreteQueuePriorities),
 			"pointSizeRange"_key =
 				{
-				   "min"_key = Number(limits.pointSizeRange[0]),
-				   "max"_key = Number(limits.pointSizeRange[1]),
+                   "min"_key = Number(limits.pointSizeRange[0]),
+                   "max"_key = Number(limits.pointSizeRange[1]),
 				   },
 			"lineWidthRange"_key =
 				{
-				   "min"_key = Number(limits.lineWidthRange[0]),
-				   "max"_key = Number(limits.lineWidthRange[1]),
+                   "min"_key = Number(limits.lineWidthRange[0]),
+                   "max"_key = Number(limits.lineWidthRange[1]),
 				   },
 			"pointSizeGranularity"_key = Number(limits.pointSizeGranularity),
 			"lineWidthGranularity"_key = Number(limits.lineWidthGranularity),

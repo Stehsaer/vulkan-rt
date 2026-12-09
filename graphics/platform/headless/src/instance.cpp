@@ -17,14 +17,10 @@ namespace graphics
 		if (!dyn_func_ptr_result) return dyn_func_ptr_result.error();
 		auto context = vk::raii::Context(*dyn_func_ptr_result);
 
-		const auto instance_layers = platform::get_instance_layers(instance_feature);
-		const auto instance_extensions = platform::get_instance_extensions(instance_feature);
-
-		auto instance_result =
-			platform::create_instance(context, instance_property, instance_layers, instance_extensions);
+		auto instance_result = platform::create_instance(context, instance_property, instance_feature);
 		if (!instance_result) return instance_result.error().forward("Create vulkan instance failed");
-		auto instance = std::move(*instance_result);
+		auto [instance, feature] = std::move(*instance_result);
 
-		return HeadlessInstance(std::move(library), std::move(context), std::move(instance));
+		return HeadlessInstance(std::move(library), std::move(context), std::move(instance), feature);
 	}
 }

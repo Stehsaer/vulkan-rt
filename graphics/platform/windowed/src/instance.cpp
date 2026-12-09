@@ -77,7 +77,7 @@ namespace graphics
 			return window_ptr;
 		}
 
-		std::expected<vk::raii::Instance, Error> create_windowed_instance(
+		std::expected<std::pair<vk::raii::Instance, InstanceFeature>, Error> create_windowed_instance(
 			const vk::raii::Context& context,
 			const InstanceProperty& instance_property,
 			const InstanceFeature& instance_feature,
@@ -86,23 +86,21 @@ namespace graphics
 		{
 			using util::set_operator::operator+;
 
-			const auto instance_layers = platform::get_instance_layers(instance_feature);
-			const auto instance_extensions = platform::get_instance_extensions(instance_feature);
+			const auto sdl_layers_result = get_instance_layers_sdl(window_property);
+			const auto sdl_exts_result = get_instance_extensions_sdl(window_property);
 
-			const auto instance_layers_sdl_result = get_instance_layers_sdl(window_property);
-			const auto instance_extensions_sdl_result = get_instance_extensions_sdl(window_property);
+			if (!sdl_layers_result)
+				return sdl_layers_result.error().forward("Get instance layers from SDL failed");
+			if (!sdl_exts_result)
+				return sdl_exts_result.error().forward("Get instance extensions from SDL failed");
 
-			if (!instance_layers_sdl_result)
-				return instance_layers_sdl_result.error().forward("Get instance layers from SDL failed");
-			if (!instance_extensions_sdl_result)
-				return instance_extensions_sdl_result.error().forward(
-					"Get instance extensions from SDL failed"
-				);
-
-			const auto layers = instance_layers + *instance_layers_sdl_result;
-			const auto extensions = instance_extensions + *instance_extensions_sdl_result;
-
-			return platform::create_instance(context, instance_property, layers, extensions);
+			return platform::create_instance(
+				context,
+				instance_property,
+				instance_feature,
+				*sdl_layers_result,
+				*sdl_exts_result
+			);
 		}
 	}
 
@@ -129,7 +127,7 @@ namespace graphics
 
 		auto instance_result = create_windowed_instance(context, property, feature, window_property);
 		if (!instance_result) return instance_result.error().forward("Create Vulkan instance failed");
-		auto instance = std::move(*instance_result);
+		auto [instance, final_feature] = std::move(*instance_result);
 
 		/* Step 4: Surface */
 
@@ -147,7 +145,8 @@ namespace graphics
 			std::move(context),
 			std::move(window),
 			std::move(instance),
-			std::move(surface)
+			std::move(surface),
+			final_feature
 		);
 	}
 
