@@ -55,6 +55,15 @@ export namespace render
 		Tlas(const Tlas&) = delete;
 		Tlas(Tlas&&) = default;
 		Tlas& operator=(const Tlas&) = delete;
-		Tlas& operator=(Tlas&&) = default;
+		Tlas& operator=(Tlas&& other) noexcept
+		{
+			// `tlas` is allocated on `tlas_buffer`, so destroy in reverse declaration order before moving
+			if (this != &other)
+			{
+				this->~Tlas();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

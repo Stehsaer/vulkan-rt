@@ -155,6 +155,15 @@ namespace render
 		CompositePipelineBinding(const CompositePipelineBinding&) = delete;
 		CompositePipelineBinding(CompositePipelineBinding&&) = default;
 		CompositePipelineBinding& operator=(const CompositePipelineBinding&) = delete;
-		CompositePipelineBinding& operator=(CompositePipelineBinding&&) = default;
+		CompositePipelineBinding& operator=(CompositePipelineBinding&& other) noexcept
+		{
+			// `descriptor_set` is allocated from `descriptor_pool`; destroy before moving
+			if (this != &other)
+			{
+				this->~CompositePipelineBinding();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

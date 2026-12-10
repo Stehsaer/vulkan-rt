@@ -115,6 +115,15 @@ export namespace graphics
 		WindowedInstance(const WindowedInstance&) = delete;
 		WindowedInstance(WindowedInstance&&) = default;
 		WindowedInstance& operator=(const WindowedInstance&) = delete;
-		WindowedInstance& operator=(WindowedInstance&&) = default;
+		WindowedInstance& operator=(WindowedInstance&& other) noexcept
+		{
+			// `window`, `instance` and `surface` need `context_destroyer`: destroy in reverse order
+			if (this != &other)
+			{
+				this->~WindowedInstance();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

@@ -125,6 +125,15 @@ export namespace graphics
 		Attachment(const Attachment&) = delete;
 		Attachment(Attachment&&) = default;
 		Attachment& operator=(const Attachment&) = delete;
-		Attachment& operator=(Attachment&&) = default;
+		// `view` is created from `image`: destroy before rebuilding so the view dies before its image
+		Attachment& operator=(Attachment&& other) noexcept
+		{
+			if (this != &other)
+			{
+				this->~Attachment();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

@@ -146,6 +146,16 @@ namespace page
 		RenderPage(const RenderPage&) = delete;
 		RenderPage(RenderPage&&) = default;
 		RenderPage& operator=(const RenderPage&) = delete;
-		RenderPage& operator=(RenderPage&&) = default;
+
+		RenderPage& operator=(RenderPage&& other) noexcept
+		{
+			// Vulkan members depend on the device owned by `context`; `idle` holds its raw handle
+			if (this != &other)
+			{
+				this->~RenderPage();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

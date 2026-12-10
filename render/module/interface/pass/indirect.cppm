@@ -170,6 +170,15 @@ namespace render
 		IndirectPipelineBinding(const IndirectPipelineBinding&) = delete;
 		IndirectPipelineBinding(IndirectPipelineBinding&&) = default;
 		IndirectPipelineBinding& operator=(const IndirectPipelineBinding&) = delete;
-		IndirectPipelineBinding& operator=(IndirectPipelineBinding&&) = default;
+		IndirectPipelineBinding& operator=(IndirectPipelineBinding&& other) noexcept
+		{
+			// `descriptor_sets` are allocated from `descriptor_pool`; destroy before moving
+			if (this != &other)
+			{
+				this->~IndirectPipelineBinding();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

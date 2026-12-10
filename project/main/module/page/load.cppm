@@ -98,6 +98,16 @@ namespace page
 		LoadPage(const LoadPage&) = delete;
 		LoadPage(LoadPage&&) = default;
 		LoadPage& operator=(const LoadPage&) = delete;
-		LoadPage& operator=(LoadPage&&) = default;
+
+		LoadPage& operator=(LoadPage&& other) noexcept
+		{
+			// `task.model_future` references `task.material_layout`/`task.progress`; destroy first
+			if (this != &other)
+			{
+				this->~LoadPage();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

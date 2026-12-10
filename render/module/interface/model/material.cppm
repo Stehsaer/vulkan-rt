@@ -191,6 +191,15 @@ export namespace render
 		MaterialList(const MaterialList&) = delete;
 		MaterialList(MaterialList&&) = default;
 		MaterialList& operator=(const MaterialList&) = delete;
-		MaterialList& operator=(MaterialList&&) = default;
+		MaterialList& operator=(MaterialList&& other) noexcept
+		{
+			// `textures` are views over `texture_list`, so destroy in reverse declaration order before moving
+			if (this != &other)
+			{
+				this->~MaterialList();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

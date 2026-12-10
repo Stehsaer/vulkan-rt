@@ -1,0 +1,14 @@
+{
+	"tabWidth": 4,
+	"useTabs": true,
+	"overrides": [
+		{
+			"files": ["*.md", "*.markdown"],
+			"options": {
+				"tabWidth": 2,
+				"printWidth": 80,
+				"proseWrap": "preserve"
+			}
+		}
+	]
+}

@@ -197,6 +197,15 @@ namespace render::shadow
 		SpatialDenoisePipelineBinding(const SpatialDenoisePipelineBinding&) = delete;
 		SpatialDenoisePipelineBinding(SpatialDenoisePipelineBinding&&) = default;
 		SpatialDenoisePipelineBinding& operator=(const SpatialDenoisePipelineBinding&) = delete;
-		SpatialDenoisePipelineBinding& operator=(SpatialDenoisePipelineBinding&&) = default;
+		SpatialDenoisePipelineBinding& operator=(SpatialDenoisePipelineBinding&& other) noexcept
+		{
+			// `resource` uses `pool`, which borrows `pool_memory`; destroy before moving
+			if (this != &other)
+			{
+				this->~SpatialDenoisePipelineBinding();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

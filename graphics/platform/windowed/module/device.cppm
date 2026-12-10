@@ -103,6 +103,15 @@ export namespace graphics
 		WindowedDevice(const WindowedDevice&) = delete;
 		WindowedDevice(WindowedDevice&&) = default;
 		WindowedDevice& operator=(const WindowedDevice&) = delete;
-		WindowedDevice& operator=(WindowedDevice&&) = default;
+		WindowedDevice& operator=(WindowedDevice&& other) noexcept
+		{
+			// `allocator` is created from `device`, so destroy in reverse declaration order before moving
+			if (this != &other)
+			{
+				this->~WindowedDevice();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

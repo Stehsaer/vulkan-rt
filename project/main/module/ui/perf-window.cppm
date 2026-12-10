@@ -62,5 +62,15 @@ export class GpuPerfWindow
 	GpuPerfWindow(const GpuPerfWindow&) = delete;
 	GpuPerfWindow(GpuPerfWindow&&) = default;
 	GpuPerfWindow& operator=(const GpuPerfWindow&) = delete;
-	GpuPerfWindow& operator=(GpuPerfWindow&&) = default;
+
+	GpuPerfWindow& operator=(GpuPerfWindow&& other) noexcept
+	{
+		// `perf_sum`/`perf_display` allocate from `pool`, so destroy before moving
+		if (this != &other)
+		{
+			this->~GpuPerfWindow();
+			std::construct_at(this, std::move(other));
+		}
+		return *this;
+	}
 };

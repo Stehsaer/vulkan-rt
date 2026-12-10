@@ -1,6 +1,7 @@
 export module graphics.platform.headless:device;
 
 import :instance;
+import std;
 
 export namespace graphics
 {
@@ -83,6 +84,15 @@ export namespace graphics
 		HeadlessDevice(const HeadlessDevice&) = delete;
 		HeadlessDevice(HeadlessDevice&&) = default;
 		HeadlessDevice& operator=(const HeadlessDevice&) = delete;
-		HeadlessDevice& operator=(HeadlessDevice&&) = default;
+		HeadlessDevice& operator=(HeadlessDevice&& other) noexcept
+		{
+			// `allocator` is created from `device`, so destroy in reverse declaration order before moving
+			if (this != &other)
+			{
+				this->~HeadlessDevice();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

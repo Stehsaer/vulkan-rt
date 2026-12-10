@@ -118,7 +118,16 @@ namespace graphics::trivset
 			AccelerationStructureWriteInfo(const AccelerationStructureWriteInfo&) = delete;
 			AccelerationStructureWriteInfo(AccelerationStructureWriteInfo&&) = default;
 			AccelerationStructureWriteInfo& operator=(const AccelerationStructureWriteInfo&) = delete;
-			AccelerationStructureWriteInfo& operator=(AccelerationStructureWriteInfo&&) = default;
+			// `write_info` points into the object owned by `accel_struct`: destroy before rebuilding
+			AccelerationStructureWriteInfo& operator=(AccelerationStructureWriteInfo&& other) noexcept
+			{
+				if (this != &other)
+				{
+					this->~AccelerationStructureWriteInfo();
+					std::construct_at(this, std::move(other));
+				}
+				return *this;
+			}
 		};
 
 		static_assert(WriteInfo<ImageWriteInfo>);
@@ -670,7 +679,16 @@ namespace graphics::trivset
 		Set(const Set&) = delete;
 		Set(Set&&) = default;
 		Set& operator=(const Set&) = delete;
-		Set& operator=(Set&&) = default;
+		// `set` is allocated from `pool`: destroy before rebuilding to avoid freeing the set after its pool
+		Set& operator=(Set&& other) noexcept
+		{
+			if (this != &other)
+			{
+				this->~Set();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 
 	///

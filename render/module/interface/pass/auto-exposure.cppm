@@ -288,6 +288,15 @@ namespace render
 		AutoExposurePipelineBinding(const AutoExposurePipelineBinding&) = delete;
 		AutoExposurePipelineBinding(AutoExposurePipelineBinding&&) = default;
 		AutoExposurePipelineBinding& operator=(const AutoExposurePipelineBinding&) = delete;
-		AutoExposurePipelineBinding& operator=(AutoExposurePipelineBinding&&) = default;
+		AutoExposurePipelineBinding& operator=(AutoExposurePipelineBinding&& other) noexcept
+		{
+			// Descriptor sets are allocated from `descriptor_pool`; destroy before moving
+			if (this != &other)
+			{
+				this->~AutoExposurePipelineBinding();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

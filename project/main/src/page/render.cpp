@@ -95,7 +95,7 @@ namespace page
 		runtime = std::move(*runtime_result);
 
 		visualizer = ScheduleVisualizer(runtime->runtime.get_schedule());
-		perf_window = GpuPerfWindow(
+		perf_window.emplace(
 			runtime->runtime.get_schedule(),
 			context.phy_device.getProperties().limits.timestampPeriod
 		);

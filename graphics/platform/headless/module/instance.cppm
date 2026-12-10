@@ -67,6 +67,15 @@ export namespace graphics
 		HeadlessInstance(const HeadlessInstance&) = delete;
 		HeadlessInstance(HeadlessInstance&&) = default;
 		HeadlessInstance& operator=(const HeadlessInstance&) = delete;
-		HeadlessInstance& operator=(HeadlessInstance&&) = default;
+		HeadlessInstance& operator=(HeadlessInstance&& other) noexcept
+		{
+			// `instance` is destroyed via `vulkan_loader`, so destroy in reverse declaration order
+			if (this != &other)
+			{
+				this->~HeadlessInstance();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

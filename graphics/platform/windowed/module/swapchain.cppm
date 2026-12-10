@@ -207,6 +207,15 @@ export namespace graphics
 		SwapchainContext(const SwapchainContext&) = delete;
 		SwapchainContext(SwapchainContext&&) = default;
 		SwapchainContext& operator=(const SwapchainContext&) = delete;
-		SwapchainContext& operator=(SwapchainContext&&) = default;
+		SwapchainContext& operator=(SwapchainContext&& other) noexcept
+		{
+			// `image_views` are created from the swapchain images in `state`, so destroy in reverse order
+			if (this != &other)
+			{
+				this->~SwapchainContext();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

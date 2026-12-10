@@ -171,6 +171,15 @@ namespace render
 		DirectLightingPipelineBinding(const DirectLightingPipelineBinding&) = delete;
 		DirectLightingPipelineBinding(DirectLightingPipelineBinding&&) = default;
 		DirectLightingPipelineBinding& operator=(const DirectLightingPipelineBinding&) = delete;
-		DirectLightingPipelineBinding& operator=(DirectLightingPipelineBinding&&) = default;
+		DirectLightingPipelineBinding& operator=(DirectLightingPipelineBinding&& other) noexcept
+		{
+			// `set` is allocated from `pool`; destroy before moving
+			if (this != &other)
+			{
+				this->~DirectLightingPipelineBinding();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 }

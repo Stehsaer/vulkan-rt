@@ -99,7 +99,16 @@ namespace util
 		LinkedStruct(const LinkedStruct&) = delete;
 		LinkedStruct(LinkedStruct&&) = default;
 		LinkedStruct& operator=(const LinkedStruct&) = delete;
-		LinkedStruct& operator=(LinkedStruct&&) = default;
+		LinkedStruct& operator=(LinkedStruct&& other) noexcept
+		{
+			// `primary`'s `pNext` chain points into nodes owned by `secondary_nodes`
+			if (this != &other)
+			{
+				this->~LinkedStruct();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 
 		///
 		/// @brief Construct a new linked struct by providing the primary struct

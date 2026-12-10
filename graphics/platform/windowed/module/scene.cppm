@@ -89,7 +89,16 @@ export namespace graphics
 		SceneRenderResource(const SceneRenderResource&) = delete;
 		SceneRenderResource(SceneRenderResource&&) = default;
 		SceneRenderResource& operator=(const SceneRenderResource&) = delete;
-		SceneRenderResource& operator=(SceneRenderResource&&) = default;
+		SceneRenderResource& operator=(SceneRenderResource&& other) noexcept
+		{
+			// `frame_resource` holds command buffers allocated from `command_pool`, so destroy in reverse order
+			if (this != &other)
+			{
+				this->~SceneRenderResource();
+				std::construct_at(this, std::move(other));
+			}
+			return *this;
+		}
 	};
 
 	///
