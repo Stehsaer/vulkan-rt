@@ -96,7 +96,7 @@ std::expected<void, Error> GuiOnlyScene::on_render(
 	if (const auto result = runtime->resource.link_external(runtime->swapchain.image, swapchain); !result)
 		return result.error().forward("Link swapchain failed");
 
-	if (const auto result = runtime->resource.begin_render(); !result)
+	if (const auto result = runtime->resource.begin_render(command_buffer, false); !result)
 		return result.error().forward("Start render failed");
 
 	if (const auto result = runtime->pass.run(

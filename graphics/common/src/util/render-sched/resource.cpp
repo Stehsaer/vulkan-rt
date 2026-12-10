@@ -298,10 +298,18 @@ namespace graphics
 			if (!view_slots_result) return view_slots_result.error();
 			auto view_slots = std::move(*view_slots_result);
 
+			auto query_pool = context.device.createQueryPool({
+				.queryType = vk::QueryType::eTimestamp,
+				.queryCount = static_cast<uint32_t>(schedule.passes.size() + 1),
+			});
+			if (!query_pool) return Error::from(query_pool);
+
 			auto frame = Frame{
 				.slots = std::move(slots),
 				.slot_states = std::move(slot_states),
 				.view_slots = std::move(view_slots),
+				.has_query = false,
+				.query_pool = std::move(*query_pool),
 			};
 
 			if (const auto result = FrameCreateImpl::clear_frame(context, schedule, frame); !result)
@@ -407,15 +415,19 @@ namespace graphics
 		return {};
 	}
 
-	std::expected<void, Error> RenderRuntime::begin_render() noexcept
+	std::expected<void, Error> RenderRuntime::begin_render(
+		const vk::raii::CommandBuffer& command_buffer,
+		bool enable_query
+	) noexcept
 	{
 		if (state.tag() != State::Idle) [[unlikely]]
 			return Error("Invalid state", "Finalize previous frame before starting the next frame");
 
+		auto& current_frame = frames.current();
+
 		// Check external image
 		for (
-			const auto& [slot_idx, slot] :
-			frames.current().slots | std::views::as_const | std::views::enumerate
+			const auto& [slot_idx, slot] : current_frame.slots | std::views::as_const | std::views::enumerate
 		)
 		{
 			if (std::holds_alternative<vk::Image>(slot))
@@ -432,6 +444,8 @@ namespace graphics
 				}
 		}
 
+		current_frame.has_query = enable_query;
+		command_buffer.resetQueryPool(current_frame.query_pool, 0, schedule.passes.size() + 1);
 		state = StateRecord::from<State::Rendering>(0);
 
 		return {};
@@ -497,6 +511,15 @@ namespace graphics
 			command_buffer.beginDebugUtilsLabelEXT(label_info);
 		}
 
+		if (frames.current().has_query)
+		{
+			command_buffer.writeTimestamp2(
+				vk::PipelineStageFlagBits2::eBottomOfPipe,
+				frames.current().query_pool,
+				pass_handle.id()
+			);
+		}
+
 		return {};
 	}
 
@@ -504,8 +527,6 @@ namespace graphics
 		const vk::raii::CommandBuffer& command_buffer
 	) noexcept
 	{
-		if (enable_debug_marker) command_buffer.endDebugUtilsLabelEXT();
-
 		if (state.tag() != State::Rendering) [[unlikely]]
 		{
 			return Error("Invalid state", "Finalize rendering after render starts");
@@ -519,6 +540,16 @@ namespace graphics
 					"Finalizing render, but passes not eariler than #{} are not executed yet",
 					state.get<State::Rendering>()
 				)
+			);
+		}
+
+		if (enable_debug_marker) command_buffer.endDebugUtilsLabelEXT();
+		if (frames.current().has_query)
+		{
+			command_buffer.writeTimestamp2(
+				vk::PipelineStageFlagBits2::eBottomOfPipe,
+				frames.current().query_pool,
+				schedule.passes.size()
 			);
 		}
 
@@ -621,5 +652,39 @@ namespace graphics
 		);
 
 		command_buffer.pipelineBarrier2(dep_info);
+	}
+
+	std::expected<std::optional<std::pmr::vector<uint64_t>>, Error> RenderRuntime::query_time(
+		std::pmr::memory_resource& memory_resource
+	) const noexcept
+	{
+		if (state.tag() != State::Idle) [[unlikely]]
+		{
+			return Error(
+				"Invalid state",
+				"Must query the time before render starts and after frames are cycled"
+			);
+		}
+
+		if (!frames.current().has_query) return std::nullopt;
+
+		std::pmr::vector<uint64_t> raw_results(schedule.passes.size() + 1, &memory_resource);
+		if (const auto result = frames.current().query_pool.getResults(
+				0,
+				schedule.passes.size() + 1,
+				raw_results.size() * sizeof(uint64_t),
+				raw_results.data(),
+				sizeof(uint64_t),
+				vk::QueryResultFlagBits::eWait | vk::QueryResultFlagBits::e64
+			);
+			result != vk::Result::eSuccess)
+			return Error::from(result);
+
+		std::pmr::vector<uint64_t> results(schedule.passes.size(), &memory_resource);
+		results.assign_range(
+			raw_results | std::views::pairwise_transform([](auto begin, auto end) { return end - begin; })
+		);
+
+		return results;
 	}
 }

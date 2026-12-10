@@ -2,7 +2,7 @@ module;
 
 #include <imgui.h>
 
-export module main.sched_visualize;
+export module main.ui.sched_visualize;
 
 import common;
 import graphics.render_sched;

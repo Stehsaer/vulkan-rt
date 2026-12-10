@@ -593,8 +593,13 @@ namespace graphics
 		///
 		/// @brief Starts rendering. Make sure all external images are linked
 		///
+		/// @param enable_query Enable performance measurement in the current frame
+		///
 		[[nodiscard]]
-		std::expected<void, Error> begin_render() noexcept;
+		std::expected<void, Error> begin_render(
+			const vk::raii::CommandBuffer& command_buffer,
+			bool enable_query
+		) noexcept;
 
 		///
 		/// @brief Begin a render pass
@@ -666,6 +671,21 @@ namespace graphics
 			return schedule;
 		}
 
+		///
+		/// @brief Get the time of passes in GPU timestamp precision. Query needs to be turned on at
+		/// `begin_render`. Must be called before `begin_render`
+		///
+		/// @note The result comes from several frames before the current frame, minimize waiting
+		///
+		/// @retval std::vector<uint64_t> Time-units elapsed for each pass
+		/// @retval std::nullopt Timestamp not available
+		/// @retval Error Something went wrong with Vulkan, or incorrect call site
+		///
+		[[nodiscard]]
+		std::expected<std::optional<std::pmr::vector<uint64_t>>, Error> query_time(
+			std::pmr::memory_resource& memory_resource = *std::pmr::new_delete_resource()
+		) const noexcept;
+
 	  private:
 
 		enum class State
@@ -687,6 +707,9 @@ namespace graphics
 			ImageSlots slots;
 			ImageSlotState slot_states;
 			ViewSlots view_slots;
+
+			bool has_query = false;
+			vk::raii::QueryPool query_pool;
 		};
 
 		friend struct FrameCreateImpl;

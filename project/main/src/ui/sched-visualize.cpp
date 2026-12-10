@@ -4,7 +4,7 @@ module;
 
 #include "common/lambda.hpp"
 
-module main.sched_visualize;
+module main.ui.sched_visualize;
 
 import common;
 import glm;

@@ -326,7 +326,7 @@ namespace render
 			return result.error().forward("Link swapchain failed");
 
 		// Begin render
-		if (const auto result = runtime.begin_render(); !result)
+		if (const auto result = runtime.begin_render(command_buffer, true); !result)
 			return result.error().forward("Begin render failed");
 
 		// Indirect

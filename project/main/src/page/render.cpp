@@ -6,7 +6,7 @@ module;
 module main.page.render;
 
 import main.config;
-import main.sched_visualize;
+import main.ui.sched_visualize;
 import render.pass.interface;
 
 namespace page
@@ -95,6 +95,10 @@ namespace page
 		runtime = std::move(*runtime_result);
 
 		visualizer = ScheduleVisualizer(runtime->runtime.get_schedule());
+		perf_window = GpuPerfWindow(
+			runtime->runtime.get_schedule(),
+			context.phy_device.getProperties().limits.timestampPeriod
+		);
 
 		return {};
 	}
@@ -112,6 +116,9 @@ namespace page
 	{
 		if (const auto result = this->context->imgui.new_frame(); !result)
 			return result.error().forward("Begin new frame for ImGui failed");
+
+		if (const auto result = perf_window->update(runtime->runtime); !result)
+			return result.error().forward("Update GPU performance failed");
 
 		on_gui(extent);
 
@@ -199,6 +206,8 @@ namespace page
 
 		param.ui(extent);
 		visualizer->visualize(runtime->runtime.get_schedule());
+		perf_window->display(runtime->runtime.get_schedule());
+
 		ImGui::ShowDemoWindow();
 	}
 }

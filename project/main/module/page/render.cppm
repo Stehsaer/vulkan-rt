@@ -20,7 +20,8 @@ import main.drawcall_gen;
 import main.graphics_context;
 import main.gui_scene;
 import main.param;
-import main.sched_visualize;
+import main.ui.perf_window;
+import main.ui.sched_visualize;
 import model.gltf;
 import render.model;
 import render.pass;
@@ -77,6 +78,7 @@ namespace page
 
 		/* UI */
 
+		std::optional<GpuPerfWindow> perf_window;
 		std::optional<ScheduleVisualizer> visualizer;
 
 		/* Page Status */
