@@ -2,6 +2,17 @@ module;
 
 #include <SDL3/SDL_events.h>
 
+///
+/// @brief General scene utility
+/// @details
+/// Automates swapchain & frame management, namely sync, acquire and submission.
+///
+/// ### Usage
+/// - Create a class inheriting `graphics::Scene`
+/// - Create a `graphics::SceneRenderResource` inside the class
+/// - Implement interfaces
+/// - Call `graphics::Scene::render` with correct parameters
+///
 export module graphics.platform.windowed:scene;
 
 import common;
@@ -22,10 +33,19 @@ export namespace graphics
 		size_t acquire_timeout_ms = 5000;
 	};
 
+	///
+	/// @brief Resource for scene rendering. Create one in the derived scene class
+	///
 	class SceneRenderResource
 	{
 	  public:
 
+		///
+		/// @brief Create a scene render resource
+		///
+		/// @param frame_inflight Total frame count. It's highly recommended to keep this consistent across
+		/// the scene
+		///
 		[[nodiscard]]
 		static std::expected<SceneRenderResource, Error> create(
 			const graphics::Context& context,
@@ -72,6 +92,9 @@ export namespace graphics
 		SceneRenderResource& operator=(SceneRenderResource&&) = default;
 	};
 
+	///
+	/// @brief Scene class. Inherit the class and implement the interfaces. See usages
+	///
 	class Scene
 	{
 	  public:
@@ -90,9 +113,17 @@ export namespace graphics
 
 	  private:
 
+		///
+		/// @brief Querys if the class requires a full refresh regardless of no extent change
+		///
+		/// @return `true` to force refresh
+		///
 		[[nodiscard]]
 		virtual bool should_force_refresh() noexcept = 0;
 
+		///
+		/// @brief On refresh callback. Typically it will recreate some resources.
+		///
 		[[nodiscard]]
 		virtual std::expected<void, Error> on_refresh(
 			const graphics::Context& context,
@@ -100,20 +131,35 @@ export namespace graphics
 			glm::u32vec2 swapchain_extent
 		) noexcept = 0;
 
+		///
+		/// @brief SDL event callback
+		///
 		virtual void on_event(const SDL_Event& event) noexcept = 0;
 
+		///
+		/// @brief Logic callback. Typically it runs UI and game logic etc.
+		///
 		[[nodiscard]]
 		virtual std::expected<void, Error> on_logic(
 			const graphics::Context& context,
 			glm::u32vec2 extent
 		) noexcept = 0;
 
+		///
+		/// @brief Prepare callback. Typically it prepares for resources to render, e.g. bind resources and
+		/// write uniform staging buffers
+		///
 		[[nodiscard]]
 		virtual std::expected<void, Error> on_prepare(
 			const graphics::Context& context,
 			glm::u32vec2 extent
 		) noexcept = 0;
 
+		///
+		/// @brief Render callback. Typically it runs the render logic
+		///
+		/// @param swapchain Swapchain image and image view
+		///
 		[[nodiscard]]
 		virtual std::expected<void, Error> on_render(
 			const vk::raii::CommandBuffer& command_buffer,

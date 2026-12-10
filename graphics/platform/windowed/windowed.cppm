@@ -1,3 +1,6 @@
+///
+/// @brief SDL-based windowed platform
+///
 export module graphics.platform.windowed;
 
 export import :device;
