@@ -42,7 +42,7 @@ func main(sv: compute::ShaderVar)
 	let primitive_attr = primitive_attrs[drawcall.primitive_index];
 	let is_visible = visible(local_to_clip, primitive_attr.aabb_min, primitive_attr.aabb_max);
 
-	indirect_entries[idx] = IndirectDrawcall::from(primitive_attr, drawcall, is_visible, idx);
+	indirect_entries[idx] = IndirectDrawcall::from(primitive_attr, drawcall, is_visible);
 }
 
 

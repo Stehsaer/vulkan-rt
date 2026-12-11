@@ -14,12 +14,7 @@ public struct IndirectDrawcall
 
 	public PrimitiveDrawcall drawcall;
 
-	public static func from(
-		attr: model::PrimitiveAttribute,
-		drawcall: PrimitiveDrawcall,
-		visible: bool,
-		first_instance: uint32_t
-	)
+	public static func from(attr: model::PrimitiveAttribute, drawcall: PrimitiveDrawcall, visible: bool)
 		->IndirectDrawcall
 	{
 		var entry : IndirectDrawcall;
@@ -27,7 +22,7 @@ public struct IndirectDrawcall
 		entry.instance_count = select(visible, 1, 0);
 		entry.first_index = attr.index_offset;
 		entry.vertex_offset = attr.vertex_offset;
-		entry.first_instance = first_instance;
+		entry.first_instance = 0;
 		entry.drawcall = drawcall;
 		return entry;
 	}

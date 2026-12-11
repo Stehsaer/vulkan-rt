@@ -42,7 +42,7 @@ struct VertexOutput
 };
 
 [[shader("vertex")]]
-VertexOutput main_vertex(model::Vertex vertex, uint instance_id: SV_StartInstanceLocation)
+VertexOutput main_vertex(model::Vertex vertex, uint instance_id: SV_DrawIndex)
 {
 	let indirect_drawcall = indirect_drawcalls[instance_id];
 	let transform = node_transforms[indirect_drawcall.drawcall.node_index];
