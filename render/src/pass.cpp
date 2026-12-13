@@ -8,6 +8,8 @@ import util.array;
 
 namespace render
 {
+	static constexpr auto DENOISE_PASS_COUNT = 3_u32;
+
 	std::expected<FrameResource, Error> FrameResource::create(const graphics::Context& context) noexcept
 	{
 		auto param = HostParamResource::create(context);
@@ -120,7 +122,15 @@ namespace render
 		const auto motion_vector = MotionVectorPass::create(context, plan, *downsample, extent);
 		if (!motion_vector) return motion_vector.error().forward("Create motion vector pass failed");
 
-		auto shadow = ShadowPass::create(context, plan, *downsample, *gbuffer, *motion_vector, extent, 3);
+		auto shadow = ShadowPass::create(
+			context,
+			plan,
+			*downsample,
+			*gbuffer,
+			*motion_vector,
+			extent,
+			DENOISE_PASS_COUNT
+		);
 		if (!shadow) return shadow.error().forward("Create shadow pass failed");
 
 		const auto direct_lighting = DirectLightingPass(*gbuffer, shadow->get_output());
@@ -211,7 +221,7 @@ namespace render
 		auto gbuffer_bindings = gbuffer.create_bindings(context, count);
 		auto downsample_bindings = downsample.create_bindings(context, count);
 		auto motion_vector_bindings = motion_vector.create_bindings(context, count);
-		auto shadow_bindings = shadow.create_bindings(context, count, 3);
+		auto shadow_bindings = shadow.create_bindings(context, count, DENOISE_PASS_COUNT);
 		auto direct_lighting_bindings = direct_lighting.create_bindings(context, count);
 		auto auto_exposure_bindings = auto_exposure.create_bindings(context, count);
 		auto composite_bindings = composite.create_bindings(context, count);
@@ -252,7 +262,7 @@ namespace render
 		const RaytraceResource& raytrace_resource,
 		const Runtime& runtime,
 		vk::ImageView exposure_mask,
-		vk::ImageView noise_tex,
+		const graphics::Noise3D& noise_tex,
 		uint32_t frame_index
 	) noexcept
 	{

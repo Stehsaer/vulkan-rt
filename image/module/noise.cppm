@@ -12,7 +12,6 @@ namespace image
 	export [[nodiscard]]
 	std::expected<Image<Format::Unorm16, Layout::RGBA>, Error> get_blue_noise() noexcept;
 
-	///
 	/// @brief Spatiotemporal blue noise, accessible directly as raw data
 	/// @details 64 spatiotemporal blue noise textures, each 128x128 pixels
 	///
@@ -22,6 +21,11 @@ namespace image
 	/// - See paper: https://arxiv.org/abs/2112.09629
 	/// - See article:
 	/// https://developer.nvidia.com/blog/rendering-in-real-time-with-spatiotemporal-blue-noise-textures-part-2/
+	export extern const std::span<const glm::u8vec2> stbn_noise;
+
 	///
-	export extern const std::mdspan<const glm::u8vec2, std::extents<uint32_t, 64, 128, 128>> stbn_data;
+	/// @brief Uniform disk noise. 128 x 128 x 32
+	/// @details Generated using https://github.com/electronicarts/fastnoise. Optimized for Box 5
+	///
+	export extern const std::span<const glm::u8vec2> uniform_disk;
 }

@@ -63,8 +63,8 @@ else
 	table.insert(vulkan_hpp_cxflags, "-DNDEBUG")
 end
 
-add_requires(string.format("vulkan-headers[system=n] %s", vulkan_version))
-add_requires(string.format("vulkan-hpp %s", vulkan_version), {
+add_requires("vulkan-headers " .. vulkan_version)
+add_requires("vulkan-hpp " .. vulkan_version, {
 	configs = {
 		modules = true,
 		cxflags = vulkan_hpp_cxflags,

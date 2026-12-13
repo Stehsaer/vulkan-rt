@@ -51,13 +51,14 @@ std::expected<AuxResource, Error> AuxResource::create(const graphics::Context& c
 	if (!exposure_mask_view_result) return Error::from(exposure_mask_view_result);
 	auto exposure_mask_view = std::move(*exposure_mask_view_result);
 
-	auto stbn_result = graphics::STBN::create(context);
-	if (!stbn_result) return stbn_result.error().forward("Create STBN failed");
-	auto stbn = std::move(*stbn_result);
+	auto disk_noise_result =
+		graphics::Noise3D::create(context, std::as_bytes(image::uniform_disk), {128, 128, 32});
+	if (!disk_noise_result) return disk_noise_result.error().forward("Create STBN failed");
+	auto disk_noise = std::move(*disk_noise_result);
 
 	return AuxResource{
 		.exposure_mask = std::move(exposure_mask_texture),
 		.exposure_mask_view = std::move(exposure_mask_view),
-		.stbn_noise = std::move(stbn),
+		.disk_noise = std::move(disk_noise),
 	};
 }

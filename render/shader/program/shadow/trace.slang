@@ -21,6 +21,7 @@ struct PushConstant
 {
 	uint32_t2 full_size;
 	uint32_t frame_index;
+	uint32_t3 noise_size;
 };
 
 /*===== I/O =====*/
@@ -46,26 +47,29 @@ PushConstant constant;
 /*===== CONSTANT =====*/
 
 static const let DEPTH_BIAS_ULP = 1024;
-static const let NOISE_TEX_SIZE = 128;
 static const let LINEAR_LOD_LEVEL = 2.0;
 
 /*===== UTILITY =====*/
 
+[[ForceInline]]
 func get_light_direction(noise: float2)->float3
 {
 	let tbn = find_tbn_matrix(direct_light.direction, float3(1.0, 0.0, 0.0), float3(0.0, 0.0, 1.0));
 
-	let r = sqrt(noise.x) * direct_light.sin_half_angle;
-	let phi = noise.y * float.getPi() * 2;
-	let dir = float2(sin(phi), cos(phi));
+	let sin_half = direct_light.sin_half_angle;
+	let z = sqrt(max(0.0, 1.0 - dot(noise, noise) * sin_half * sin_half));
+	let dir = mul(float3(noise * sin_half, z), tbn);
 
-	return mul(float3(r * dir, 1.0), tbn);
+	return dir;
 }
 
 func trace_ray(pixcoord: uint2, texcoord: float2, depth: float)->float
 {
-	let offset = constant.frame_index / 64 * uint2(7, 9) % NOISE_TEX_SIZE;
-	let noise = noise_tex.Load(int4((pixcoord + offset) % NOISE_TEX_SIZE, constant.frame_index % 64, 0));
+	let noise = noise_tex.Load(int4(
+		(pixcoord + constant.frame_index / constant.noise_size.z * uint2(7, 9)) % constant.noise_size.xy,
+		constant.frame_index % constant.noise_size.z,
+		0
+	));
 	let biased_depth = bit_cast<float>(bit_cast<uint>(depth) + DEPTH_BIAS_ULP);
 	let ndc = float4(texcoord_to_ndc(texcoord), biased_depth, 1.0);
 	let world_pos = w_div(mul(camera.inv_view_proj, ndc));

@@ -20,6 +20,7 @@ import common;
 import container.cycle;
 import glm;
 import graphics;
+import graphics.noise_3d;
 import graphics.render_sched;
 import render.model;
 import render.util.per_render_state;
@@ -208,7 +209,7 @@ export namespace render
 			const RaytraceResource& raytrace_resource,
 			const Runtime& runtime,
 			vk::ImageView exposure_mask,
-			vk::ImageView noise_tex,
+			const graphics::Noise3D& noise_tex,
 			uint32_t frame_index
 		) noexcept;
 	};

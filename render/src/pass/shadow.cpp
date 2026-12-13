@@ -145,7 +145,7 @@ namespace render
 		const RaytraceResource& raytrace_resource,
 		graphics::ElementBufferRef<Camera> camera,
 		graphics::ElementBufferRef<DirectLight> direct_light,
-		vk::ImageView noise_tex,
+		const graphics::Noise3D& noise_tex,
 		uint32_t frame_index
 	) noexcept
 	{

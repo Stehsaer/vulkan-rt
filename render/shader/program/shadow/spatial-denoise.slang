@@ -127,7 +127,7 @@ func main(sv: compute::ShaderVar)
 
 	/*===== Output =====*/
 
-	let result = output_sum / float2(weight_sum, weight_sum * weight_sum);
+	let result = output_sum / float2(weight_sum, weight_sum * weight_sum / VARIANCE_STORAGE_RATIO);
 	output_tex.Store(pixcoord, result);
 }
 

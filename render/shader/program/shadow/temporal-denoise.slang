@@ -28,7 +28,7 @@ static const let CLAMP_SIGMA = 2.0;
 static const let REDUCE_SIGMA = 1.0;
 static const let SIGMA_OFFSET = 0.03;
 
-static const let STATIC_MIX = 0.01;
+static const let STATIC_MIX = 0.02;
 static const let DYNAMIC_MIX = 0.08;
 
 static const let MOTION_LENGTH_MUL = 20.0;

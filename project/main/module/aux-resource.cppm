@@ -5,7 +5,7 @@ export module main.aux_resource;
 
 import common;
 import graphics;
-import graphics.stbn;
+import graphics.noise_3d;
 import std;
 import vulkan;
 
@@ -17,7 +17,7 @@ export struct AuxResource
 	graphics::Image exposure_mask;           // Exposure mask
 	vk::raii::ImageView exposure_mask_view;  // Image view of exposure mask
 
-	graphics::STBN stbn_noise;
+	graphics::Noise3D disk_noise;
 
 	///
 	/// @brief Create auxiliary resource

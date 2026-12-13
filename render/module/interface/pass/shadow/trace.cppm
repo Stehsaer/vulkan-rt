@@ -4,6 +4,7 @@ import :resource;
 import common;
 import glm;
 import graphics;
+import graphics.noise_3d;
 import graphics.render_sched;
 import graphics.triv_descriptor_set;
 import render.model;
@@ -103,6 +104,7 @@ namespace render::shadow
 		{
 			glm::u32vec2 full_size;
 			uint32_t frame_index;
+			glm::u32vec3 noise_size;
 		};
 
 		graphics::trivset::Layout<TraceInput> input_layout;
@@ -176,7 +178,7 @@ namespace render::shadow
 			const TracePass& pass,
 			graphics::ElementBufferRef<Camera> camera,
 			graphics::ElementBufferRef<DirectLight> direct_light,
-			vk::ImageView noise_tex,
+			const graphics::Noise3D& noise_tex,
 			uint32_t frame_index
 		) noexcept;
 
@@ -191,6 +193,7 @@ namespace render::shadow
 
 			glm::u32vec2 full_extent;
 			glm::u32vec2 half_extent;
+			glm::u32vec3 noise_size;
 			uint32_t frame_index;
 
 			vk::DescriptorSet material_set;

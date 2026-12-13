@@ -42,8 +42,10 @@ namespace render::shadow
 			.usage = vk::ImageUsageFlagBits::eStorage,
 		};
 
-		for (const auto [src, dst] : resource.denoise | std::views::pairwise)
+		for (const auto [idx, pair] : resource.denoise | std::views::pairwise | std::views::enumerate)
 		{
+			const auto& [src, dst] = pair;
+
 			const std::vector pass_desc = {
 				src.use(READ),
 				dst.use(WRITE),
@@ -51,7 +53,10 @@ namespace render::shadow
 				gbuffer.smooth_normal.use(READ),
 			};
 
-			const auto pass = plan.add_pass(context, {.name = "Shadow.SpatialDenoise", .usages = pass_desc});
+			const auto pass = plan.add_pass(
+				context,
+				{.name = std::format("Shadow.SpatialDenoise.{}", idx), .usages = pass_desc}
+			);
 			if (!pass) return pass.error().forward("Create pass failed");
 
 			passes.emplace_back(*pass);

@@ -6,7 +6,10 @@ extern "C"
 	extern const std::byte _binary_blue_noise_png_end;
 
 	extern const glm::u8vec2 _binary_stbn_bin_start;
-	extern const glm::u8vec2 _binary_stbn_bin_end;  // UNUSED
+	extern const glm::u8vec2 _binary_stbn_bin_end;
+
+	extern const glm::u8vec2 _binary_uniform_disk_bin_start;
+	extern const glm::u8vec2 _binary_uniform_disk_bin_end;
 }
 
 namespace image
@@ -30,6 +33,10 @@ namespace image
 		return *blue_noise_image;
 	}
 
-	extern const std::mdspan<const glm::u8vec2, std::extents<uint32_t, 64, 128, 128>>
-		stbn_data{&_binary_stbn_bin_start, 64, 128, 128};  // NOLINT
+	extern const std::span<const glm::u8vec2> stbn_noise{&_binary_stbn_bin_start, &_binary_stbn_bin_end};
+
+	extern const std::span<const glm::u8vec2> uniform_disk{
+		&_binary_uniform_disk_bin_start,
+		&_binary_uniform_disk_bin_end,
+	};
 }

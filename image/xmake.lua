@@ -23,3 +23,4 @@ target("image")
 
 	add_files("asset/blue-noise.png", {rules = "utils.bin2obj"})
 	add_files("asset/stbn.bin", {rules = "utils.bin2obj"})
+	add_files("asset/uniform-disk.bin", {rules = "utils.bin2obj"})

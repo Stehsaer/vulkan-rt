@@ -460,6 +460,7 @@ namespace render::shadow
 			PushConstant{
 				.full_size = binding->full_extent,
 				.frame_index = binding->frame_index,
+				.noise_size = binding->noise_size,
 			}
 		);
 
@@ -489,7 +490,7 @@ namespace render::shadow
 		const TracePass& pass,
 		graphics::ElementBufferRef<Camera> camera,
 		graphics::ElementBufferRef<DirectLight> direct_light,
-		vk::ImageView noise_tex,
+		const graphics::Noise3D& noise_tex,
 		uint32_t frame_index
 	) noexcept
 	{
@@ -500,7 +501,7 @@ namespace render::shadow
 			.direct_light = direct_light,
 			.camera = camera,
 			.depth_tex = runtime[pass.depth] + sampler,
-			.noise_tex = noise_tex + sampler,
+			.noise_tex = noise_tex.view + sampler,
 			.shadow_tex = runtime[pass.output],
 		};
 
@@ -510,6 +511,7 @@ namespace render::shadow
 			.pass = pass.handle,
 			.full_extent = pass.full_extent,
 			.half_extent = pass.half_extent,
+			.noise_size = noise_tex.size,
 			.frame_index = frame_index,
 			.material_set = material.get_descriptor_set(),
 			.raytrace_res_set = raytrace_res->mesh_resource,

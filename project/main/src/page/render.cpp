@@ -163,7 +163,7 @@ namespace page
 			raytrace_resource,
 			*runtime,
 			aux_resource.exposure_mask_view,
-			aux_resource.stbn_noise.view,
+			aux_resource.disk_noise,
 			frame_counter
 		);
 

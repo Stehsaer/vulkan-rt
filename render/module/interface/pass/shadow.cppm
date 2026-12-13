@@ -174,7 +174,7 @@ export namespace render
 		///
 		/// @brief Bind resources to the binding
 		///
-		/// @param noise_tex Dual-channel 3D noise texture, required to be 128x128x64 in size
+		/// @param noise_tex 3D noise texture
 		/// @param frame_index Frame index, increments in each frame ideally
 		///
 		void bind(
@@ -186,7 +186,7 @@ export namespace render
 			const RaytraceResource& raytrace_resource,
 			graphics::ElementBufferRef<Camera> camera,
 			graphics::ElementBufferRef<DirectLight> direct_light,
-			vk::ImageView noise_tex,
+			const graphics::Noise3D& noise_tex,
 			uint32_t frame_index
 		) noexcept;
 
