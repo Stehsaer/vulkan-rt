@@ -9,6 +9,17 @@ import :material;
 
 namespace model::gltf
 {
+	static glm::mat3 transform_to_mat(const fastgltf::TextureTransform& transform) noexcept
+	{
+		const auto c = glm::cos(transform.rotation);
+		const auto s = glm::sin(transform.rotation);
+		return {
+			glm::vec3(c, -s, 0.0f) * transform.uvScale.x(),
+			glm::vec3(s, c, 0.0f) * transform.uvScale.y(),
+			glm::vec3(transform.uvOffset.x(), transform.uvOffset.y(), 1.0f)
+		};
+	}
+
 	Material parse_material(const fastgltf::Material& material) noexcept
 	{
 		Material::Param param;
@@ -20,6 +31,20 @@ namespace model::gltf
 		param.normal_scale = glm::vec2(
 			material.normalTexture.transform([](const auto& info) { return info.scale; }).value_or(1.0f)
 		);
+
+		if (material.pbrData.baseColorTexture.has_value()
+			&& material.pbrData.baseColorTexture->transform != nullptr)
+			param.albedo_uvmat = transform_to_mat(*material.pbrData.baseColorTexture->transform);
+
+		if (material.normalTexture.has_value() && material.normalTexture->transform != nullptr)
+			param.normal_uvmat = transform_to_mat(*material.normalTexture->transform);
+
+		if (material.pbrData.metallicRoughnessTexture.has_value()
+			&& material.pbrData.metallicRoughnessTexture->transform != nullptr)
+			param.orm_uvmat = transform_to_mat(*material.pbrData.metallicRoughnessTexture->transform);
+
+		if (material.emissiveTexture.has_value() && material.emissiveTexture->transform != nullptr)
+			param.emissive_uvmat = transform_to_mat(*material.emissiveTexture->transform);
 
 		Material::Mode mode;
 		mode.double_sided = material.doubleSided;

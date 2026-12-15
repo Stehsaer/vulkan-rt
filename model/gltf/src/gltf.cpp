@@ -68,7 +68,8 @@ namespace model::gltf
 
 		constexpr auto FASTGLTF_EXT = fastgltf::Extensions::EXT_texture_webp
 			| fastgltf::Extensions::KHR_lights_punctual
-			| fastgltf::Extensions::KHR_materials_emissive_strength;
+			| fastgltf::Extensions::KHR_materials_emissive_strength
+			| fastgltf::Extensions::KHR_texture_transform;
 
 		// WARNING: Don't use fastgltf::Options::DecomposeNodeMatrices. It fails to handle edge cases where
 		// determinent is negative

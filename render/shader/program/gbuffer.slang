@@ -99,11 +99,13 @@ FragmentOutput main_fragment(VertexData vertex, bool is_front_face: SV_IsFrontFa
 
 	let primitive_attr = primitive_attributes[vertex.primitive_id];
 	let material_info = material_list.get_material(primitive_attr.material_index);
+	let param = material_info.param;
 	let texture_set = material_list.get_texture_set(material_info.texture_index);
 
 	/*===== Albedo =====*/
 
-	let albedo = texture_set.albedo.SampleBias(texcoord, LOD_BIAS) * material_info.param.base_color_factor;
+	let albedo = texture_set.albedo.SampleBias(param.albedo_uv(texcoord), LOD_BIAS)
+		* material_info.param.base_color_factor;
 
 	[[branch]]
 	if (alpha_mask_enabled)
@@ -111,7 +113,7 @@ FragmentOutput main_fragment(VertexData vertex, bool is_front_face: SV_IsFrontFa
 
 	/*===== Normal =====*/
 
-	let normal_map_raw = texture_set.normal.SampleBias(texcoord, LOD_BIAS);
+	let normal_map_raw = texture_set.normal.SampleBias(param.normal_uv(texcoord), LOD_BIAS);
 	let vertex_normal = normalize(vertex.slot2.xyz);
 	let tbn_matrix = float3x3(
 		vertex.tangent.xyz,
@@ -119,8 +121,9 @@ FragmentOutput main_fragment(VertexData vertex, bool is_front_face: SV_IsFrontFa
 		vertex_normal
 	);
 	let normal_map = normal_map_raw.xy * 2.0 - 1.0;
-	let local_normal =
+	let raw_normal =
 		float3(normal_map * material_info.param.normal_scale, sqrt(1.0 - dot(normal_map, normal_map)));
+	let local_normal = param.transform_normal(raw_normal);
 	var normal = normalize(mul(local_normal, tbn_matrix));
 
 	let position = vertex.slot1.xyz;
@@ -140,13 +143,13 @@ FragmentOutput main_fragment(VertexData vertex, bool is_front_face: SV_IsFrontFa
 
 	/*===== Roughness & Metallic =====*/
 
-	let roughness_metallic = texture_set.orm.SampleBias(texcoord, LOD_BIAS).gb
+	let roughness_metallic = texture_set.orm.SampleBias(param.orm_uv(texcoord), LOD_BIAS).gb
 		* float2(material_info.param.roughness_factor, material_info.param.metallic_factor);
 
 	/*===== Emission =====*/
 
-	let emission =
-		texture_set.emissive.SampleBias(texcoord, LOD_BIAS).rgb * material_info.param.emissive_factor;
+	let emission = texture_set.emissive.SampleBias(param.emissive_uv(texcoord), LOD_BIAS).rgb
+		* material_info.param.emissive_factor;
 
 	/*===== Final =====*/
 

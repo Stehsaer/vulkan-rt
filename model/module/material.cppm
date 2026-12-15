@@ -112,6 +112,13 @@ export namespace model
 			float metallic_factor = 0.0f;
 			float roughness_factor = 0.3f;
 			glm::vec2 normal_scale = glm::vec2(1.0f);
+
+			/* Texture Transform UV Matrices */
+
+			glm::mat3 albedo_uvmat = glm::mat3(1.0);
+			glm::mat3 emissive_uvmat = glm::mat3(1.0);
+			glm::mat3 orm_uvmat = glm::mat3(1.0);
+			glm::mat3 normal_uvmat = glm::mat3(1.0);
 		};
 
 		// Rendering mode for the material

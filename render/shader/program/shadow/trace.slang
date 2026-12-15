@@ -125,8 +125,8 @@ void anyhit_main(inout HitPayload payload, BuiltInTriangleIntersectionAttributes
 	let mipmap_level =
 		select(material_info.sample_mode.albedo.mag_filter == model::Filter::Nearest, 0.0, LINEAR_LOD_LEVEL);
 
-	let alpha =
-		albedo_tex.SampleLevel(hit_info.texcoord, mipmap_level).a * material_info.param.base_color_factor.a;
+	let alpha = albedo_tex.SampleLevel(material_info.param.albedo_uv(hit_info.texcoord), mipmap_level).a
+		* material_info.param.base_color_factor.a;
 
 	if (alpha_cutoff > alpha)
 		IgnoreHit();
