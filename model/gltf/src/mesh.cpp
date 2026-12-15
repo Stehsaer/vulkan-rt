@@ -220,12 +220,10 @@ namespace model::gltf
 
 		auto vertices =
 			std::views::zip_transform(CTOR_LAMBDA(MinimumVertex), positions, texcoords)
-			| std::views::adjacent<3>
+			| std::views::chunk(3)
 			| std::views::transform([](const auto& triangle) {
 				  return NormalOnlyVertex::construct_tangent(
-					  MinimumVertex::construct_normal(
-						  std::to_array({std::get<0>(triangle), std::get<1>(triangle), std::get<2>(triangle)})
-					  )
+					  MinimumVertex::construct_normal(std::to_array({triangle[0], triangle[1], triangle[2]}))
 				  );
 			  })
 			| std::views::join

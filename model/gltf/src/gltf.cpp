@@ -70,6 +70,10 @@ namespace model::gltf
 			| fastgltf::Extensions::KHR_lights_punctual
 			| fastgltf::Extensions::KHR_materials_emissive_strength;
 
+		// WARNING: Don't use fastgltf::Options::DecomposeNodeMatrices. It fails to handle edge cases where
+		// determinent is negative
+		constexpr fastgltf::Options FASTGLTF_OPT = fastgltf::Options::None;
+
 		coro::task<std::expected<Model, Error>> load_from_file_impl(
 			coro::thread_pool& thread_pool,
 			std::shared_ptr<Progress> progress,
@@ -95,8 +99,7 @@ namespace model::gltf
 				co_return Error("Open file failed", std::format("Path: {}", path.string()));
 
 			auto result =
-				fastgltf::Parser(FASTGLTF_EXT)
-					.loadGltf(file_stream, path.parent_path(), fastgltf::Options::DecomposeNodeMatrices);
+				fastgltf::Parser(FASTGLTF_EXT).loadGltf(file_stream, path.parent_path(), FASTGLTF_OPT);
 			if (!result)
 			{
 				co_return Error(
@@ -136,12 +139,7 @@ namespace model::gltf
 			auto binary_stream = std::move(binary_stream_result.get());
 
 			auto result =
-				fastgltf::Parser(FASTGLTF_EXT)
-					.loadGltf(
-						binary_stream,
-						std::filesystem::path(),
-						fastgltf::Options::DecomposeNodeMatrices
-					);
+				fastgltf::Parser(FASTGLTF_EXT).loadGltf(binary_stream, std::filesystem::path(), FASTGLTF_OPT);
 			if (!result)
 			{
 				co_return Error(
