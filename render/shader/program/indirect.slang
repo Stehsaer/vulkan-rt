@@ -25,8 +25,8 @@ func visible(mat: float4x4, min: float3, max: float3)->bool
 		&& test_box_plane(mat[3] - mat[0], min, max)
 		&& test_box_plane(mat[3] + mat[1], min, max)
 		&& test_box_plane(mat[3] - mat[1], min, max)
-		&& test_box_plane(mat[3] + mat[2], min, max)
-		&& test_box_plane(mat[3] - mat[2], min, max);
+		&& test_box_plane(mat[2] /* z >= 0 */, min, max)
+		&& test_box_plane(mat[3] - mat[2] /* z <= w */, min, max);
 }
 
 [[shader("compute"), numthreads(64, 1, 1)]]

@@ -77,8 +77,11 @@ func main(sv: compute::ShaderVar)
 	[[branch]]
 	if (WaveIsFirstLane())
 	{
-		let curr_mid_luminance = sanitize(global_value_sum / global_weight_sum);
-		let last_mid_luminance = sanitize(last_frame.mid_luminance);
+		// Clamp to positive float16 range
+		// (HDR image is float16!)
+		let curr_mid_luminance = clamp(sanitize(global_value_sum / global_weight_sum), 0.0, 65535.0);
+		let last_mid_luminance = clamp(sanitize(last_frame.mid_luminance), 0.0, 65535.0);
+
 		let mix_ratio = exp(-exposure_param.adaptation_rate * exposure_param.delta_time);
 		let lerp_mid_luminance = lerp(curr_mid_luminance, last_mid_luminance, mix_ratio);
 

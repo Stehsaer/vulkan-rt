@@ -28,12 +28,20 @@ namespace model::gltf
 				glm::vec3 placeholder_skew;
 				glm::vec4 placeholder_perspective;
 
-				const glm::mat4 mat = {
+				glm::mat4 mat = {
 					to_glm(matrix.col(0)),
 					to_glm(matrix.col(1)),
 					to_glm(matrix.col(2)),
 					to_glm(matrix.col(3))
 				};
+
+				// Normalize determinant of Rotate+Scale
+				// glm::decompose rejects small det
+				const auto det = glm::determinant(glm::mat3(mat));
+				const auto cbrt_det = std::cbrt(det);
+				mat[0] /= cbrt_det;
+				mat[1] /= cbrt_det;
+				mat[2] /= cbrt_det;
 
 				glm::decompose(
 					mat,
@@ -43,6 +51,8 @@ namespace model::gltf
 					placeholder_skew,
 					placeholder_perspective
 				);
+
+				transform.scale *= cbrt_det;
 
 				return transform;
 			}
