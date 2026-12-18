@@ -37,15 +37,27 @@ export namespace model
 		glm::vec2 texcoord;
 
 		///
-		/// @brief Construct normals from a triangle of minimum vertices
+		/// @brief Construct normals from list of minimum vertices (arranged as triangle list)
 		/// @note If encountered degenerated triangle, normal is set to zero
 		///
-		/// @param triangle Triangle of minimum vertices
-		/// @return Triangle of normal only vertices
+		/// @param vertices List of minimum vertices
+		/// @return Triangle of normal only vertices, or error if not a triangle list
 		///
-		[[nodiscard]]
+		[[nodiscard, deprecated("Use triangle list version instead")]]
 		static std::array<NormalOnlyVertex, 3> construct_normal(
 			const std::array<MinimumVertex, 3>& triangle
+		) noexcept;
+
+		///
+		/// @brief Construct normals from list of minimum vertices (arranged as triangle list)
+		/// @note If encountered degenerated triangle, normal is set to zero
+		///
+		/// @param vertices List of minimum vertices
+		/// @return Triangle of normal only vertices, or error if not a triangle list
+		///
+		[[nodiscard]]
+		static std::expected<std::vector<NormalOnlyVertex>, Error> construct_normal(
+			std::span<const MinimumVertex> vertices
 		) noexcept;
 	};
 
@@ -63,21 +75,34 @@ export namespace model
 		/// @param normal Normal vector
 		/// @return Normal only vertex
 		///
+		[[nodiscard]]
 		static Vertex from(const Vertex<VertexType::Minimum>& vertex, glm::vec3 normal) noexcept
 		{
 			return {.position = vertex.position, .texcoord = vertex.texcoord, .normal = normal};
 		}
 
 		///
-		/// @brief Construct tangents from a triangle of normal only vertices
+		/// @brief Construct tangents from a triangle of normal only vertices (legacy algorithm!)
 		/// @note If encountered degenerated triangle, tangent is set to zero
 		///
 		/// @param triangle Triangle of normal only vertices
 		/// @return Triangle of full vertices
 		///
-		[[nodiscard]]
+		[[nodiscard, deprecated("Use triangle list version instead")]]
 		static std::array<FullVertex, 3> construct_tangent(
 			const std::array<NormalOnlyVertex, 3>& triangle
+		) noexcept;
+
+		///
+		/// @brief Construct tangents from normal only vertices (arranged as triangle list)
+		/// @note Using MikkTSpace library
+		///
+		/// @param vertices List of normal only vertices
+		/// @return List of full vertices, or error
+		///
+		[[nodiscard]]
+		static std::expected<std::vector<FullVertex>, Error> construct_tangent(
+			std::span<const NormalOnlyVertex> vertices
 		) noexcept;
 	};
 

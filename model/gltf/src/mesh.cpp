@@ -190,7 +190,7 @@ namespace model::gltf
 		/* Calculate missing values */
 
 		// Full vertex
-		if (has_tangent && has_normal && has_texcoord)
+		if (has_tangent && has_normal)
 		{
 			auto vertices =
 				std::views::zip_transform(CTOR_LAMBDA(FullVertex), positions, texcoords, normals, tangents)
@@ -202,34 +202,26 @@ namespace model::gltf
 		// Normal only vertex
 		if (has_normal)
 		{
-			auto vertices =
+			const auto normal_only =
 				std::views::zip_transform(CTOR_LAMBDA(NormalOnlyVertex), positions, texcoords, normals)
-				| std::views::chunk(3)
-				| std::views::transform([](const auto& triangle) {
-					  return NormalOnlyVertex::construct_tangent(
-						  std::to_array({triangle[0], triangle[1], triangle[2]})
-					  );
-				  })
-				| std::views::join
 				| std::ranges::to<std::vector>();
 
-			return Geometry::create(std::move(vertices), std::move(expanded_indices));
+			auto vertices_result = NormalOnlyVertex::construct_tangent(normal_only);
+			if (!vertices_result) return vertices_result.error().forward("Generate tangent failed");
+			return Geometry::create(std::move(*vertices_result), std::move(expanded_indices));
 		}
 
 		// Minimum vertex
 
-		auto vertices =
-			std::views::zip_transform(CTOR_LAMBDA(MinimumVertex), positions, texcoords)
-			| std::views::chunk(3)
-			| std::views::transform([](const auto& triangle) {
-				  return NormalOnlyVertex::construct_tangent(
-					  MinimumVertex::construct_normal(std::to_array({triangle[0], triangle[1], triangle[2]}))
-				  );
-			  })
-			| std::views::join
+		const auto minimum = std::views::zip_transform(CTOR_LAMBDA(MinimumVertex), positions, texcoords)
 			| std::ranges::to<std::vector>();
 
-		return Geometry::create(std::move(vertices), std::move(expanded_indices));
+		auto normal_only_result = MinimumVertex::construct_normal(minimum);
+		if (!normal_only_result) return normal_only_result.error().forward("Generate normal failed");
+		auto vertices_result = NormalOnlyVertex::construct_tangent(*normal_only_result);
+		if (!vertices_result) return vertices_result.error().forward("Generate tangent failed");
+
+		return Geometry::create(std::move(*vertices_result), std::move(expanded_indices));
 	}
 
 	coro::task<std::expected<Primitive, Error>> parse_primitive(

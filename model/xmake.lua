@@ -1,4 +1,5 @@
 add_requires("meshoptimizer v0.25")
+add_requires("mikktspace 2020.03.26")
 
 -- 3D model interface
 target("model")
@@ -8,7 +9,7 @@ target("model")
 	add_files("model.cppm", "module/*.cppm", {public = true})
 
 	add_deps("common", "image")
-	add_packages("meshoptimizer", "mio")
+	add_packages("meshoptimizer", "mio", "mikktspace")
 target_end()
 
 -- target("model.test")

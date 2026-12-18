@@ -1,6 +1,7 @@
 module;
 
 #include <meshoptimizer.h>
+#include <mikktspace.h>
 
 module model;
 
@@ -23,7 +24,7 @@ namespace model
 				   return NormalOnlyVertex{
 					   .position = vertex.position,
 					   .texcoord = vertex.texcoord,
-					   .normal = normal
+					   .normal = normal,
 				   };
 			   });
 	}
@@ -49,7 +50,7 @@ namespace model
 		const glm::vec3 normal = triangle[0].normal;
 
 		const glm::vec3 right_handed_bitangent = glm::cross(normal, tangent);
-		const float handedness = glm::dot(right_handed_bitangent, bitangent) < 0.0f ? -1.0f : 1.0f;
+		const float handedness = glm::dot(right_handed_bitangent, bitangent) < 0.0f ? 1.0f : -1.0f;
 
 		glm::vec4 encoded_tangent = glm::vec4(tangent, handedness);
 
@@ -60,7 +61,7 @@ namespace model
 					triangle[0].normal,
 					triangle[0].normal.y > 0.8 ? glm::vec3(1.0, 0.0, 0.0) : glm::vec3(0.0, 1.0, 0.0)
 				),
-				1.0
+				-1.0
 			);
 		}
 
@@ -69,9 +70,151 @@ namespace model
 					   .position = vertex.position,
 					   .texcoord = vertex.texcoord,
 					   .normal = vertex.normal,
-					   .tangent = encoded_tangent
+					   .tangent = encoded_tangent,
 				   };
 			   });
+	}
+
+	std::expected<std::vector<NormalOnlyVertex>, Error> MinimumVertex::construct_normal(
+		std::span<const MinimumVertex> vertices
+	) noexcept
+	{
+		if (vertices.size() % 3 != 0) [[unlikely]]
+		{
+			return Error(
+				"Invalid vertex input",
+				std::format("Expecting vertex count to be a multiple of 3, got {}", vertices.size())
+			);
+		}
+
+		std::vector<NormalOnlyVertex> result;
+		result.reserve(vertices.size());
+
+		for (const auto i : std::views::iota(0zu, vertices.size() / 3))
+		{
+			const auto& [tri0, tri1, tri2] =
+				std::tie(vertices[i * 3], vertices[i * 3 + 1], vertices[i * 3 + 2]);
+
+			const auto edge1 = tri1.position - tri0.position;
+			const auto edge2 = tri2.position - tri0.position;
+			auto normal = glm::normalize(glm::cross(edge1, edge2));
+
+			if (glm::any(glm::isinf(normal)) || glm::any(glm::isnan(normal))) [[unlikely]]
+				normal = glm::vec3(0.0f);
+
+			result.emplace_back(NormalOnlyVertex::from(tri0, normal));
+			result.emplace_back(NormalOnlyVertex::from(tri1, normal));
+			result.emplace_back(NormalOnlyVertex::from(tri2, normal));
+		}
+
+		return result;
+	}
+
+	std::expected<std::vector<FullVertex>, Error> Vertex<VertexType::NormalOnly>::construct_tangent(
+		std::span<const NormalOnlyVertex> vertices
+	) noexcept
+	{
+		if (vertices.size() % 3 != 0) [[unlikely]]
+		{
+			return Error(
+				"Invalid vertex input",
+				std::format("Expecting vertex count to be a multiple of 3, got {}", vertices.size())
+			);
+		}
+
+		if (vertices.size() > std::numeric_limits<int>::max()) [[unlikely]]
+		{
+			return Error(
+				"Too many vertices",
+				std::format(
+					"This function isn't designed to handle this many vertices ({} > 2^31-1, wtf?)",
+					vertices.size()
+				)
+			);
+		}
+
+		std::vector<FullVertex> result(
+			std::from_range,
+			vertices | std::views::transform([](const auto& v) { return FullVertex::from(v, {}); })
+		);
+
+		struct Context
+		{
+			std::span<FullVertex> full_vertex;
+		};
+
+		constexpr auto get_num_faces = [](const SMikkTSpaceContext* mikkt_context) -> int {
+			const auto& context = *reinterpret_cast<Context*>(mikkt_context->m_pUserData);
+			return context.full_vertex.size() / 3;
+		};
+
+		constexpr auto get_num_vertices_of_face = [](const SMikkTSpaceContext*, const int) -> int {
+			return 3;
+		};
+
+		static constexpr auto get_position =
+			[](const SMikkTSpaceContext* mikkt_context,
+			   float position_out[],
+			   const int face_idx,
+			   const int vert_idx) {
+				const auto& context = *reinterpret_cast<Context*>(mikkt_context->m_pUserData);
+				const auto pos = context.full_vertex[face_idx * 3 + vert_idx].position;
+				position_out[0] = pos.x;
+				position_out[1] = pos.y;
+				position_out[2] = pos.z;
+			};
+
+		static constexpr auto get_normal =
+			[](const SMikkTSpaceContext* mikkt_context,
+			   float normal_out[],
+			   const int face_idx,
+			   const int vert_idx) {
+				const auto& context = *reinterpret_cast<Context*>(mikkt_context->m_pUserData);
+				const auto normal = context.full_vertex[face_idx * 3 + vert_idx].normal;
+				normal_out[0] = normal.x;
+				normal_out[1] = normal.y;
+				normal_out[2] = normal.z;
+			};
+
+		static constexpr auto get_texcoord =
+			[](const SMikkTSpaceContext* mikkt_context,
+			   float texcoord_out[],
+			   const int face_idx,
+			   const int vert_idx) {
+				const auto& context = *reinterpret_cast<Context*>(mikkt_context->m_pUserData);
+				const auto texcoord = context.full_vertex[face_idx * 3 + vert_idx].texcoord;
+				texcoord_out[0] = texcoord.x;
+				texcoord_out[1] = texcoord.y;
+			};
+
+		static constexpr auto set_tangent =
+			[](const SMikkTSpaceContext* mikkt_context,
+			   const float tangent[],
+			   float sign,
+			   const int face_idx,
+			   const int vert_idx) {
+				const auto& context = *reinterpret_cast<Context*>(mikkt_context->m_pUserData);
+				context.full_vertex[face_idx * 3 + vert_idx]
+					.tangent = {tangent[0], tangent[1], tangent[2], -sign};
+			};
+
+		auto interface = SMikkTSpaceInterface{
+			.m_getNumFaces = get_num_faces,
+			.m_getNumVerticesOfFace = get_num_vertices_of_face,
+			.m_getPosition = get_position,
+			.m_getNormal = get_normal,
+			.m_getTexCoord = get_texcoord,
+			.m_setTSpaceBasic = set_tangent,
+			.m_setTSpace = nullptr,  // Unused
+		};
+		auto context = Context{.full_vertex = result};
+		const auto mikkt_context = SMikkTSpaceContext{.m_pInterface = &interface, .m_pUserData = &context};
+		const auto mikkt_result = genTangSpaceDefault(&mikkt_context);
+
+		if (mikkt_result == 0) [[unlikely]]
+			return Error("Generate tangent failed", "MikkTSpace failed due to unknown reason");
+
+		return result;
 	}
 
 	std::expected<Geometry, Error> Geometry::create(
@@ -105,13 +248,13 @@ namespace model
 		const auto min_bound =
 			std::ranges::fold_left_first(
 				indices | std::views::transform([&](uint32_t index) { return vertices[index].position; }),
-				[](const glm::vec3& a, const glm::vec3& b) { return glm::min(a, b); }
+				[](const auto& a, const auto& b) { return glm::min(a, b); }
 			).value_or(glm::vec3(0.0f));
 
 		const auto max_bound =
 			std::ranges::fold_left_first(
 				indices | std::views::transform([&](uint32_t index) { return vertices[index].position; }),
-				[](const glm::vec3& a, const glm::vec3& b) { return glm::max(a, b); }
+				[](const auto& a, const auto& b) { return glm::max(a, b); }
 			).value_or(glm::vec3(0.0f));
 
 		return Geometry(
