@@ -146,6 +146,7 @@ namespace render::shadow
 				*set,
 				PushConstant{
 					.half_size = binding->half_extent,
+					.full_size = binding->full_extent,
 					.stride = 1_u32 << iter,
 				},
 				glm::u32vec3(binding->half_extent, 1)
@@ -183,6 +184,7 @@ namespace render::shadow
 		resource = Resource{
 			.passes = std::pmr::vector<graphics::RenderPassHandle>(std::from_range, pass.passes, pool.get()),
 			.half_extent = pass.half_extent,
+			.full_extent = pass.full_extent,
 		};
 	}
 }

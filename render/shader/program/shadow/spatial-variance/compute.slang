@@ -3,7 +3,6 @@
 import algorithm.coord;
 import algorithm.id_swizzle;
 import algorithm.octahedral;
-import algorithm.reconstruct;
 import interop.camera;
 import internal.shadow;
 import sv.compute;

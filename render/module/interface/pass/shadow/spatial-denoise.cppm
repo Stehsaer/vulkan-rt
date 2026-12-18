@@ -97,6 +97,7 @@ namespace render::shadow
 		struct PushConstant
 		{
 			glm::u32vec2 half_size;
+			glm::u32vec2 full_size;
 			uint32_t stride;
 		};
 
@@ -168,6 +169,7 @@ namespace render::shadow
 		{
 			std::pmr::vector<graphics::RenderPassHandle> passes;
 			glm::u32vec2 half_extent;
+			glm::u32vec2 full_extent;
 		};
 
 		std::optional<Resource> resource = std::nullopt;

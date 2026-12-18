@@ -12,6 +12,7 @@ import sv.compute;
 struct Param
 {
 	uint32_t2 half_extent;
+	uint32_t2 full_extent;
 	uint32_t stride;
 };
 
@@ -67,18 +68,27 @@ func main(sv: compute::ShaderVar)
 		return;
 	}
 
+	// Early-out if all 0 or all 1
 	let max_lum = WaveActiveMax(ref_input.x);
 	let min_lum = WaveActiveMin(ref_input.x);
-
 	if (max_lum == 0.0 || min_lum == 1.0)
 	{
 		output_tex.Store(pixcoord, ref_input);
 		return;
 	}
 
+	/*===== Depth Gradient =====*/
+
 	let ref_normal = oct_decode(encoded_ref_normal);
-	let view_normal = mul(camera.view, float4(ref_normal, 0.0)).xy;
-	let depth_gradient = view_normal / sqrt(1.0 - view_normal * view_normal);
+	let ndc = texcoord_to_ndc((float2(pixcoord) * 2.0 + 0.5) / float2(param.full_extent));
+	let d_depth = get_projected_depth_gradient(
+		camera.inv_proj,
+		camera.view,
+		ndc,
+		ref_depth,
+		ref_normal,
+		float2(param.full_extent) / 2
+	);
 
 	/*===== 3x3 Filter Variance =====*/
 
@@ -108,8 +118,8 @@ func main(sv: compute::ShaderVar)
 
 			let pos_weight = GAUS_WEIGHT[abs(x)] * GAUS_WEIGHT[abs(y)];
 
-			let depth_weight_power =
-				abs(target_depth - ref_depth) / (SIGMA_Z * dot(depth_gradient, float2(x, -y)) + EPS);
+			let depth_weight_power = abs(target_depth - ref_depth)
+				/ (SIGMA_Z * abs(dot(d_depth, float2(x, y) * param.stride)) + EPS);
 			let lum_weight_power = abs(target_input.r - ref_input.r) / lum_weight_denom;
 
 			let depth_lum_weight = exp(-depth_weight_power - lum_weight_power);
@@ -127,7 +137,7 @@ func main(sv: compute::ShaderVar)
 
 	/*===== Output =====*/
 
-	let result = output_sum / float2(weight_sum, weight_sum * weight_sum / VARIANCE_STORAGE_RATIO);
+	let result = output_sum / float2(weight_sum, weight_sum * weight_sum);
 	output_tex.Store(pixcoord, result);
 }
 

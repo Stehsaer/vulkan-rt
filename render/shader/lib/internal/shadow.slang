@@ -2,7 +2,6 @@ module shadow;
 
 import algorithm.coord;
 import algorithm.octahedral;
-import algorithm.reconstruct;
 
 /*===== COMMON CONSTANT =====*/
 
@@ -61,7 +60,7 @@ public struct WeightEvaluator
 		->WeightEvaluator
 	{
 		let ndc = texcoord_to_ndc((float2(pixcoord) * 2 + 0.5) / full_extent);
-		let view_pos = reconstruct::get_view_pos(inv_proj, ndc, depth);
+		let view_pos = get_view_pos(inv_proj, ndc, depth);
 
 		let world_normal = oct_decode(encoded_normal);
 		let view_normal = mul(view, float4(world_normal, 0.0)).xyz;
@@ -93,7 +92,7 @@ public struct WeightEvaluator
 		->float
 	{
 		let ndc = texcoord_to_ndc((float2(pixcoord) * 2 + 0.5) / full_extent);
-		let view_pos = reconstruct::get_view_pos(inv_proj, ndc, depth);
+		let view_pos = get_view_pos(inv_proj, ndc, depth);
 		let view_dir = normalize(view_pos - this.view_pos);
 		let depth_weight = 1.0 - abs(dot(view_dir, this.view_normal));
 

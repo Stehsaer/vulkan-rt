@@ -3,7 +3,6 @@
 import algorithm.coord;
 import algorithm.id_swizzle;
 import algorithm.octahedral;
-import algorithm.reconstruct;
 import internal.shadow;
 import sv.compute;
 import interop.camera;
@@ -48,7 +47,7 @@ func task(full_pixcoord: uint2)->uint8_t
 
 	if (ref_z_depth == 0.0) return 0x00;
 
-	let ref_view_pos = reconstruct::get_view_pos(camera.inv_proj, ref_ndc, ref_z_depth);
+	let ref_view_pos = get_view_pos(camera.inv_proj, ref_ndc, ref_z_depth);
 	let ref_world_normal = oct_decode(ref_encoded_normal);
 	let ref_view_normal = mul(camera.view, float4(ref_world_normal, 0.0)).xyz;
 
@@ -62,7 +61,7 @@ func task(full_pixcoord: uint2)->uint8_t
 		let target_encoded_normal = full_normal_tex.SampleLevelZero(pixcenter + offset);
 
 		let target_ndc = ref_ndc + ndc_unit * offset;
-		let target_view_pos = reconstruct::get_view_pos(camera.inv_proj, target_ndc, target_z_depth);
+		let target_view_pos = get_view_pos(camera.inv_proj, target_ndc, target_z_depth);
 		let target_world_normal = oct_decode(target_encoded_normal);
 
 		let view_pos_diff = normalize(target_view_pos - ref_view_pos);
