@@ -217,6 +217,48 @@ namespace model
 		return result;
 	}
 
+	// Optimize using meshoptimizer
+	[[nodiscard]]
+	static std::tuple<std::vector<FullVertex>, std::vector<uint32_t>> optimize(
+		std::span<const FullVertex> vertices,
+		std::span<const uint32_t> indices
+	) noexcept
+	{
+		std::vector<uint32_t> remap(indices.size());
+		const auto vertex_count = meshopt_generateVertexRemap(
+			remap.data(),
+			indices.data(),
+			indices.size(),
+			vertices.data(),
+			vertices.size(),
+			sizeof(FullVertex)
+		);
+
+		std::vector<uint32_t> new_indices(indices.size());
+		std::vector<FullVertex> new_vertices(vertex_count);
+
+		meshopt_remapIndexBuffer(new_indices.data(), indices.data(), indices.size(), remap.data());
+		meshopt_remapVertexBuffer(
+			new_vertices.data(),
+			vertices.data(),
+			vertices.size(),
+			sizeof(FullVertex),
+			remap.data()
+		);
+
+		meshopt_optimizeVertexCache(new_indices.data(), new_indices.data(), new_indices.size(), vertex_count);
+		meshopt_optimizeVertexFetch(
+			new_vertices.data(),
+			new_indices.data(),
+			new_indices.size(),
+			new_vertices.data(),
+			vertex_count,
+			sizeof(FullVertex)
+		);
+
+		return {std::move(new_vertices), std::move(new_indices)};
+	}
+
 	std::expected<Geometry, Error> Geometry::create(
 		std::span<const FullVertex> vertices,
 		std::span<const uint32_t> indices
@@ -245,24 +287,21 @@ namespace model
 				);
 		}
 
+		auto [opt_vertices, opt_indices] = optimize(vertices, indices);
+
 		const auto min_bound =
 			std::ranges::fold_left_first(
-				indices | std::views::transform([&](uint32_t index) { return vertices[index].position; }),
+				opt_vertices | std::views::transform(&FullVertex::position),
 				[](const auto& a, const auto& b) { return glm::min(a, b); }
 			).value_or(glm::vec3(0.0f));
 
 		const auto max_bound =
 			std::ranges::fold_left_first(
-				indices | std::views::transform([&](uint32_t index) { return vertices[index].position; }),
+				opt_vertices | std::views::transform(&FullVertex::position),
 				[](const auto& a, const auto& b) { return glm::max(a, b); }
 			).value_or(glm::vec3(0.0f));
 
-		return Geometry(
-			std::vector<FullVertex>(vertices.begin(), vertices.end()),
-			std::vector<uint32_t>(indices.begin(), indices.end()),
-			min_bound,
-			max_bound
-		);
+		return Geometry(std::move(opt_vertices), std::move(opt_indices), min_bound, max_bound);
 	}
 }
 

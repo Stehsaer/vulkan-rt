@@ -195,12 +195,8 @@ export namespace model
 		std::vector<uint32_t> indices;
 		glm::vec3 aabb_min, aabb_max;
 
-		// PLANNED: Support LOD generation
-		[[nodiscard]]
-		Geometry simplify() const noexcept;
-
 		///
-		/// @brief Create and verify a primitive from vertex and index data
+		/// @brief Verify, optimize and create a geometry from vertex and index data
 		///
 		/// @param vertices Input vertices
 		/// @param indices Input indices. All indices should be a valid index referencing an element in
